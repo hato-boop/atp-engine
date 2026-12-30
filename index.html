@@ -26,7 +26,7 @@
       <p class="header-sub">MITOCHONDRIA / CELLULAR ENERGY METABOLISM</p>
     </div>
     <button type="button" class="mini-btn mono anim-toggle" id="animToggle" aria-pressed="true">ANIM: ON</button>
-    <div class="header-ver mono">v3.0</div>
+    <div class="header-ver mono">v4.0</div>
   </div>
   <section class="meter" aria-label="出力メーター">
     <div class="meter-main">
@@ -85,14 +85,14 @@
 
     <div class="card">
       <h2 class="mono card-title">YIELD NOTE</h2>
-      <p class="note-text">電子伝達系のATPは約26〜28、グルコース1分子の合計は約30〜32 ATP（NADH＝2.5、FADH₂＝1.5として計算）。旧基準（NADH＝3、FADH₂＝2）では38 ATPとされていました。細胞質NADHのシャトル方式（リンゴ酸-アスパラギン酸／グリセロールリン酸）でも合計は変わります。本アプリは学習用の概算モデルです。</p>
+      <p class="note-text">2026年12月30日時点の標準的な生化学に基づく収支です。グルコース1分子で基質レベルのリン酸化は4 ATP、酸化的リン酸化は約26〜28 ATP、合計は約30〜32 ATP。P/O比はNADH＝約2.5、FADH₂相当＝約1.5として計算し、30か32かは細胞質NADHのシャトル（グリセロールリン酸／リンゴ酸-アスパラギン酸）で決まります。本アプリの上限32は後者の前提です。電子2個あたりのH⁺汲み上げは複合体I＝4、III＝4、IV＝2（II＝0）で、NADH経路は計10、FADH₂相当経路は計6。哺乳類ATP合成酵素は8H⁺で1回転して3 ATPを作り、輸送費を含めると約3.7〜4H⁺/ATPです。旧基準（NADH＝3、FADH₂＝2）では36〜38 ATPとされていました。実際の収量はプロトン漏れ・脱共役・輸送・組織条件で変わるため、本アプリは学習用の概算モデルです。</p>
     </div>
   </section>
 
   <section class="tab-panel" id="panel-cofactors" aria-label="Cofactors" hidden>
     <div class="card">
       <h2 class="mono card-title">COFACTOR MASTER</h2>
-      <p class="card-note">補因子ごとの関与ステップ・ボトルネック挙動・体感サイン。ステップ名をタップするとCircuitの該当ステップへジャンプします。</p>
+      <p class="card-note">補因子ごとの関与ステップ・不足時のモデル挙動・体感サイン（体感だけで不足は判断できません）。ステップ名をタップするとCircuitの該当ステップへジャンプします。</p>
       <div class="cf-nav" id="cofactorNav" aria-label="補因子へジャンプ"></div>
     </div>
     <div class="card">

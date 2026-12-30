@@ -73,12 +73,14 @@ function simulate(){
   var feedback = 0.3 + 0.7*etcCap; /* ETC stall backs up TCA/PDH */
   var tcaFlux = tcaFluxRaw * feedback;
   var pdhEff = pdhFlux * (0.45 + 0.55*etcCap);
+  /* Maximum 32 assumes malate-aspartate shuttle for cytosolic NADH.
+     With glycerol-phosphate shuttle the textbook total is about 30. */
   var atp = 2*glyFlux
-          + 5*Math.min(glyFlux, etcCap)      /* cytosolic NADH */
-          + 5*Math.min(pdhEff, etcCap)       /* PDH NADH */
-          + 2*tcaFlux                        /* GTP */
-          + 15*Math.min(tcaFlux, etcCap)     /* TCA NADH */
-          + 3*Math.min(tcaFlux, etcCap);     /* FADH2 */
+          + 5*Math.min(glyFlux, etcCap)      /* cytosolic NADH: 2 x 2.5 */
+          + 5*Math.min(pdhEff, etcCap)       /* PDH NADH: 2 x 2.5 */
+          + 2*tcaFlux                        /* GTP/ATP: 2 turns */
+          + 15*Math.min(tcaFlux, etcCap)     /* TCA NADH: 6 x 2.5 */
+          + 3*Math.min(tcaFlux, etcCap);     /* FADH2-equivalent: 2 x 1.5 */
   atp = Math.max(0, Math.min(32, atp));
   var lactate = 5 + Math.max(0, glyFlux - pdhFlux)*85 + (1-etcCap)*32*glyFlux;
   if(glyFlux < 0.4) lactate = Math.min(lactate, 30);
@@ -445,7 +447,7 @@ function renderCofactorCards(){
       '<span class="kind">'+esc(c.kind)+'</span><span class="state">'+stateTxt+'</span></div>' +
       '<div class="cf-sec"><h3>ROLE / 役割</h3><p>'+esc(c.role)+'</p></div>' +
       '<div class="cf-sec"><h3>STEPS / 関与する全ステップ（'+steps.length+'）</h3><div class="step-chips">'+chips+'</div></div>' +
-      '<div class="cf-sec"><h3>BOTTLENECK / 欠乏時の挙動</h3><p>'+esc(c.bottleneck)+'</p></div>' +
+      '<div class="cf-sec"><h3>BOTTLENECK / 不足・機能低下時のモデル挙動</h3><p>'+esc(c.bottleneck)+'</p></div>' +
       '<div class="cf-sec"><h3>SIGNALS / 関連する体感サイン</h3><p>'+esc(c.signs)+'</p></div>' +
       '</article>';
   }).join("");
@@ -471,36 +473,37 @@ function renderFuel(){
     '<div class="route">' +
       '<div class="route-box"><div><div class="rb-name">グルコース</div><div class="rb-sub">食事・グリコーゲン由来</div></div><div class="rb-yield">START</div></div>' +
       '<div class="route-arrow">↓</div>' +
-      '<div class="route-box"><div><div class="rb-name">解糖系</div><div class="rb-sub">細胞質基質</div></div><div class="rb-yield">ATP +2<br>NADH +2</div></div>' +
+      '<div class="route-box"><div><div class="rb-name">解糖系</div><div class="rb-sub">細胞質基質</div></div><div class="rb-yield">正味ATP +2<br>細胞質NADH +2</div></div>' +
       '<div class="route-arrow">↓</div>' +
-      '<div class="route-box"><div><div class="rb-name">PDHリンク反応</div><div class="rb-sub">B1・B2・B3・B5・α-LA・Mg</div></div><div class="rb-yield">NADH +2</div></div>' +
+      '<div class="route-box"><div><div class="rb-name">PDHリンク反応</div><div class="rb-sub">B1・B2・B3・B5・リポアミド</div></div><div class="rb-yield">NADH +2<br>CO₂ +2</div></div>' +
       '<div class="route-arrow hot">↓ アセチルCoA ×2</div>' +
-      '<div class="route-box"><div><div class="rb-name">クエン酸回路 ×2周</div><div class="rb-sub">マトリックス</div></div><div class="rb-yield">ATP +2<br>NADH +6 / FADH₂ +2</div></div>' +
+      '<div class="route-box"><div><div class="rb-name">クエン酸回路 ×2周</div><div class="rb-sub">マトリックス（複合体IIは内膜）</div></div><div class="rb-yield">GTP/ATP +2<br>NADH +6 / FADH₂相当 +2</div></div>' +
       '<div class="route-arrow">↓</div>' +
-      '<div class="route-box"><div><div class="rb-name">電子伝達系</div><div class="rb-sub">内膜</div></div><div class="rb-yield">ATP 約26〜28</div></div>' +
+      '<div class="route-box"><div><div class="rb-name">電子伝達系＋ATP合成酵素</div><div class="rb-sub">内膜・酸化的リン酸化</div></div><div class="rb-yield">ATP 約26〜28</div></div>' +
     '</div>' +
     '<table class="compare-table"><tr><th>項目</th><th>糖質モード</th></tr>' +
-    '<tr><td>合計ATP</td><td class="mono">約30〜32 / グルコース</td></tr>' +
-    '<tr><td>速度</td><td>速い。解糖系は酸素なしでも回る</td></tr>' +
-    '<tr><td>弱点</td><td>PDHの関所（B1等）と乳酸の蓄積</td></tr></table>';
+    '<tr><td>合計ATP</td><td class="mono">約30〜32 / グルコース（基質レベル4＋酸化的リン酸化26〜28）</td></tr>' +
+    '<tr><td>速度</td><td>解糖系は速く、NAD⁺再生が続けば酸素なしでもATPを作れる</td></tr>' +
+    '<tr><td>弱点</td><td>PDH調節、NAD⁺再生、酸素供給。乳酸は老廃物ではなく再利用可能な燃料でもある</td></tr></table>' +
+    '<p class="note-text" style="margin-top:10px">本アプリのメーター上限32は、細胞質NADHがリンゴ酸-アスパラギン酸シャトルで入る前提です。グリセロールリン酸シャトルでは約30 ATPになります。</p>';
   } else {
     html =
     '<div class="route">' +
-      '<div class="route-box"><div><div class="rb-name">脂肪酸／ケトン体</div><div class="rb-sub">脂肪組織・肝臓由来</div></div><div class="rb-yield">START</div></div>' +
+      '<div class="route-box"><div><div class="rb-name">脂肪酸／ケトン体</div><div class="rb-sub">脂肪酸は主に脂肪組織、ケトン体は肝臓で生成</div></div><div class="rb-yield">START</div></div>' +
       '<div class="route-box skip"><div><div class="rb-name">解糖系</div><div class="rb-sub">スキップ</div></div><div class="rb-yield">—</div></div>' +
-      '<div class="route-box skip"><div><div class="rb-name">PDHリンク反応</div><div class="rb-sub">スキップ（B1の関所を通らない）</div></div><div class="rb-yield">—</div></div>' +
+      '<div class="route-box skip"><div><div class="rb-name">PDHリンク反応</div><div class="rb-sub">脂肪酸・ケトン体由来のアセチルCoAはPDHを通らない</div></div><div class="rb-yield">—</div></div>' +
       '<div class="route-arrow hot">↓ β酸化 / ケトン体分解</div>' +
-      '<div class="route-box"><div><div class="rb-name">アセチルCoA</div><div class="rb-sub">β酸化1周ごとに NADH・FADH₂ も生成</div></div><div class="rb-yield">大量供給</div></div>' +
+      '<div class="route-box"><div><div class="rb-name">アセチルCoA</div><div class="rb-sub">β酸化1周ごとにNADH＋FADH₂相当の電子。長鎖脂肪酸はカルニチン輸送を経る</div></div><div class="rb-yield">供給</div></div>' +
       '<div class="route-arrow">↓</div>' +
-      '<div class="route-box"><div><div class="rb-name">クエン酸回路</div><div class="rb-sub">マトリックス</div></div><div class="rb-yield">ATP +1 / 周<br>NADH +3 / FADH₂ +1</div></div>' +
+      '<div class="route-box"><div><div class="rb-name">クエン酸回路</div><div class="rb-sub">マトリックス（複合体IIは内膜）</div></div><div class="rb-yield">GTP/ATP +1 / 周<br>NADH +3 / FADH₂相当 +1</div></div>' +
       '<div class="route-arrow">↓</div>' +
-      '<div class="route-box"><div><div class="rb-name">電子伝達系</div><div class="rb-sub">内膜（酸素必須）</div></div><div class="rb-yield">ATP の大半</div></div>' +
+      '<div class="route-box"><div><div class="rb-name">電子伝達系＋ATP合成酵素</div><div class="rb-sub">内膜・酸素が最終電子受容体</div></div><div class="rb-yield">ATP の大半</div></div>' +
     '</div>' +
     '<table class="compare-table"><tr><th>項目</th><th>脂質モード</th></tr>' +
-    '<tr><td>合計ATP</td><td class="mono">パルミチン酸1分子で約106 ATP（概算）</td></tr>' +
-    '<tr><td>速度</td><td>遅い。酸素が必須で、立ち上がりに時間がかかる</td></tr>' +
-    '<tr><td>弱点</td><td>B2・Fe・CoQ10など電子伝達系側の補因子</td></tr></table>' +
-    '<p class="note-text" style="margin-top:10px">脂質モードは解糖系とPDHをスキップしてアセチルCoAへ直接入るため、B1の関所の影響を受けにくい一方、電子伝達系への依存度が上がります。</p>';
+    '<tr><td>合計ATP</td><td class="mono">パルミチン酸（C16:0）1分子で正味約106 ATP</td></tr>' +
+    '<tr><td>速度</td><td>酸化的リン酸化に依存し、解糖系より立ち上がりは遅い。酸素あたりのATP効率は糖よりやや低い</td></tr>' +
+    '<tr><td>弱点</td><td>カルニチン輸送、β酸化酵素、B2・B3・B5、Qプール、酸素供給</td></tr></table>' +
+    '<p class="note-text" style="margin-top:10px">β酸化のFAD側電子はETF→ETF-ユビキノン酸化還元酵素→Qプールへ入り、複合体IIを通りません。パルミチン酸は活性化に2 ATP相当を使い、7周で8アセチルCoA・7NADH・7FADH₂相当を生じて正味約106 ATPです。ケトン体は肝臓で作られ、SCOTを欠く肝臓では使われず、肝外組織でβ-ヒドロキシ酪酸1分子あたり約21.5 ATP、アセト酢酸1分子あたり約19 ATPになります。</p>';
   }
   $("fuelView").innerHTML = html;
 }
@@ -740,7 +743,7 @@ function onSliderInput(){
 /* ---------- JSON export / import ---------- */
 function exportJson(){
   var payload = {
-    app:"ATP ENGINE", version:3, exportedAt:new Date().toISOString(),
+    app:"ATP ENGINE", version:4, dataRevision:(D.meta&&D.meta.revision)||"2026-12-30", exportedAt:new Date().toISOString(),
     state:{resolution:state.resolution, fuel:state.fuel, preset:state.preset,
            phase:state.phase, cofactors:state.cofactors, quiz:state.quiz,
            anim:state.anim, fuelMix:state.fuelMix, load:state.load}
