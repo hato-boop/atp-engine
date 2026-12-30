@@ -10,6 +10,8 @@ var state = {
   resolution:"standard",
   fuel:"glucose",
   preset:"rest",
+  anim: !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+  fuelMix:35, load:15,
   cofactors:{Mg:true,B1:true,B2:true,B3:true,B5:true,Fe:true,CoQ10:true,aLA:true},
   quiz:{index:0, answers:[], finished:false, best:null, plays:0}
 };
@@ -20,6 +22,9 @@ try{
     if(saved.fuel) state.fuel = saved.fuel;
     if(saved.preset) state.preset = saved.preset;
     if(saved.phase) state.phase = saved.phase;
+    if(typeof saved.anim === "boolean") state.anim = saved.anim;
+    if(typeof saved.fuelMix === "number") state.fuelMix = saved.fuelMix;
+    if(typeof saved.load === "number") state.load = saved.load;
     if(saved.cofactors) for(var k in state.cofactors) if(k in saved.cofactors) state.cofactors[k] = !!saved.cofactors[k];
     if(saved.quiz) state.quiz = Object.assign(state.quiz, saved.quiz);
   }
@@ -27,7 +32,8 @@ try{
 function save(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify({
     resolution:state.resolution, fuel:state.fuel, preset:state.preset,
-    phase:state.phase, cofactors:state.cofactors, quiz:state.quiz
+    phase:state.phase, cofactors:state.cofactors, quiz:state.quiz,
+    anim:state.anim, fuelMix:state.fuelMix, load:state.load
   })); }catch(e){}
 }
 
@@ -87,8 +93,10 @@ function simulate(){
 }
 function riskLabel(v){ return v<30 ? "LOW" : v<60 ? "MID" : "HIGH"; }
 
+var lastSim = null;
 function renderMeter(){
   var sim = simulate();
+  lastSim = sim;
   $("meterAtp").textContent = String(Math.round(sim.atp));
   var eff = $("meterEff");
   eff.textContent = Math.round(sim.eff) + "%";
@@ -158,9 +166,20 @@ function linearDiagram(steps, opts){
   var H = steps.length*(nodeH+gap) - gap + 16;
   var x = (W-nodeW)/2;
   var out = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="回路図">';
+  var animHtml = "";
   if(opts.membrane){
     out += '<rect class="membrane" x="8" y="4" width="'+(W-16)+'" height="'+(H-8)+'" rx="8"/>';
     out += '<text class="center-label" x="'+(W-16)+'" y="20" text-anchor="end">INNER MEMBRANE</text>';
+  }
+  if(opts.membrane){
+    var cy0 = 8 + nodeH/2, cy5 = 8 + 5*(nodeH+gap) + nodeH/2;
+    out += '<path class="flow-rail" d="M338 '+cy0+' L338 '+cy5+'"/>';
+    [0,3,5].forEach(function(idx){
+      var cy = 8 + idx*(nodeH+gap) + nodeH/2;
+      out += '<path class="flow-rail" d="M30 '+cy+' L16 '+cy+' L16 18"/>';
+    });
+    out += '<text class="flow-label" x="16" y="13" text-anchor="middle">H⁺</text>';
+    out += '<text class="flow-label" x="338" y="'+(cy5+26)+'" text-anchor="middle">e⁻</text>';
   }
   steps.forEach(function(step,i){
     var y = 8 + i*(nodeH+gap);
@@ -172,7 +191,28 @@ function linearDiagram(steps, opts){
     if(bn) out += '<text class="n-num" x="'+(x+nodeW-10)+'" y="'+(y+15)+'" text-anchor="end" style="fill:#FF5500">▲ BOTTLENECK</text>';
     out += nodeText(step, W/2, y+nodeH/2+6, "middle");
     out += '</g>';
+    if(bn){
+      var pcx = opts.membrane ? 338 : W/2;
+      var pcy = i>0 ? y-13 : y+nodeH/2;
+      animHtml += '<circle class="warn-pulse" cx="'+pcx+'" cy="'+pcy+'" r="9"/>';
+    }
   });
+  if(opts.membrane){
+    var ecy0 = 8 + nodeH/2, ecy5 = 8 + 5*(nodeH+gap) + nodeH/2, vcy = 8 + 6*(nodeH+gap) + nodeH/2;
+    animHtml += '<path id="etcFlowPath" d="M338 '+ecy0+' L338 '+ecy5+'" fill="none" stroke="none"/>';
+    for(var d=0;d<5;d++) animHtml += '<circle class="flow-dot electron" data-path="etcFlowPath" data-kind="etc" data-offset="'+(d/5)+'" cx="338" cy="'+ecy0+'" r="4"/>';
+    [0,3,5].forEach(function(idx){
+      var cy = 8 + idx*(nodeH+gap) + nodeH/2;
+      animHtml += '<path id="protonPath'+idx+'" d="M30 '+cy+' L16 '+cy+' L16 18" fill="none" stroke="none"/>';
+      for(var p=0;p<2;p++) animHtml += '<circle class="flow-dot proton" data-path="protonPath'+idx+'" data-kind="proton" data-offset="'+(p/2)+'" cx="30" cy="'+cy+'" r="3.4"/>';
+    });
+    animHtml += '<g class="rotor" id="etcRotor" data-cx="330" data-cy="'+vcy+'">' +
+      '<circle cx="330" cy="'+vcy+'" r="16"/>' +
+      '<line x1="317" y1="'+vcy+'" x2="343" y2="'+vcy+'"/>' +
+      '<line x1="323.5" y1="'+(vcy-11.3)+'" x2="336.5" y2="'+(vcy+11.3)+'"/>' +
+      '<line x1="336.5" y1="'+(vcy-11.3)+'" x2="323.5" y2="'+(vcy+11.3)+'"/></g>';
+  }
+  out += '<g class="anim-layer">' + animHtml + '</g>';
   out += '</svg>';
   return out;
 }
@@ -213,6 +253,14 @@ function tcaDiagram(steps){
     if(sub) out += '<text class="n-energy" x="'+x+'" y="'+(y+r-12)+'" text-anchor="middle">'+esc(sub)+'</text>';
     out += '</g>';
   });
+  var animHtml = '<path id="tcaFlowPath" d="M'+cx+' '+(cy-R)+' A'+R+' '+R+' 0 1 1 '+(cx-0.01)+' '+(cy-R)+'" fill="none" stroke="none"/>';
+  steps.forEach(function(step,i){
+    if(!stepBottleneck(step)) return;
+    var a = -Math.PI/2 + i*(Math.PI*2/8) - 0.34;
+    animHtml += '<circle class="warn-pulse" cx="'+(cx+R*Math.cos(a))+'" cy="'+(cy+R*Math.sin(a))+'" r="10"/>';
+  });
+  for(var d=0;d<6;d++) animHtml += '<circle class="flow-dot" data-path="tcaFlowPath" data-kind="tca" data-offset="'+(d/6)+'" cx="'+cx+'" cy="'+(cy-R)+'" r="4"/>';
+  out += '<g class="anim-layer">' + animHtml + '</g>';
   out += '</svg>';
   return out;
 }
@@ -235,6 +283,7 @@ function pdhDiagram(steps){
   out += '<text class="n-energy" x="'+(W/2)+'" y="183" text-anchor="middle">'+esc(state.resolution==="simple" ? step.energy : syms)+'</text>';
   out += '</g>';
   out += arrowV(W/2, 198, 226, bn);
+  if(bn) out += '<g class="anim-layer"><circle class="warn-pulse" cx="'+(W/2)+'" cy="110" r="10"/></g>';
   out += '<g class="node" data-step="'+step.id+'" tabindex="0"><rect x="80" y="228" width="200" height="44" rx="6"/>' +
          '<text class="n-main" x="'+(W/2)+'" y="250" text-anchor="middle" dominant-baseline="middle">アセチルCoA ×2</text></g>';
   out += '</svg>';
@@ -295,6 +344,7 @@ function renderMatrix(){
 }
 function refreshSimulation(){
   renderMeter(); renderPhaseTabs(); renderDiagram(); renderMatrix(); renderCofactorCards();
+  if($("pathwayModel")) renderPathwaySliders();
 }
 
 /* ---------- Detail sheet ---------- */
@@ -414,9 +464,16 @@ function renderPresets(){
   }).join("");
   Array.prototype.forEach.call($("presetGrid").querySelectorAll("[data-preset]"), function(btn){
     btn.addEventListener("click", function(){
-      state.preset = btn.getAttribute("data-preset"); save(); renderPresets();
+      state.preset = btn.getAttribute("data-preset");
+      var p = D.presets.filter(function(x){return x.id===state.preset;})[0];
+      if(p){ state.fuelMix = p.mix; state.load = p.load; }
+      save(); renderPresets(); renderPathwaySliders();
     });
   });
+  if(state.preset==="custom"){
+    $("presetView").innerHTML = '<p class="preset-note">CUSTOM / FUEL MIX・LOADスライダーで調整中です。プリセットを選ぶと代表的な状態に戻ります。</p>';
+    return;
+  }
   var p = D.presets.filter(function(x){return x.id===state.preset;})[0] || D.presets[0];
   var bars = D.phases.map(function(ph){
     var v = p.bars[ph.id];
@@ -503,6 +560,179 @@ function renderQuiz(){
   });
 }
 
+
+/* ---------- Animation ---------- */
+var flowDist = {tca:0, etc:0, proton:0};
+var rotorAngle = 0, lastFrame = null, rafId = null;
+function animFrame(ts){
+  rafId = null;
+  if(!state.anim) return;
+  if(lastFrame===null) lastFrame = ts;
+  var dt = Math.min(50, ts - lastFrame);
+  lastFrame = ts;
+  var sim = lastSim || simulate();
+  flowDist.tca += dt * 0.075 * Math.max(0.04, sim.tcaFlux);
+  var etcFactor = Math.max(0.04, sim.etcCap);
+  flowDist.etc += dt * 0.055 * etcFactor;
+  flowDist.proton += dt * 0.045 * etcFactor;
+  rotorAngle = (rotorAngle + dt * 0.32 * (sim.eff/100)) % 360;
+  if(!$("panel-circuit").hidden){
+    Array.prototype.forEach.call(document.querySelectorAll(".flow-dot[data-path]"), function(dot){
+      var path = document.getElementById(dot.getAttribute("data-path"));
+      if(!path || !path.getTotalLength) return;
+      var len = path.getTotalLength();
+      var kind = dot.getAttribute("data-kind");
+      var base = kind==="tca" ? flowDist.tca : kind==="proton" ? flowDist.proton : flowDist.etc;
+      var pos = ((base + parseFloat(dot.getAttribute("data-offset"))*len) % len + len) % len;
+      var pt = path.getPointAtLength(pos);
+      dot.setAttribute("cx", pt.x); dot.setAttribute("cy", pt.y);
+    });
+    var rotor = document.getElementById("etcRotor");
+    if(rotor) rotor.setAttribute("transform", "rotate("+rotorAngle+" "+rotor.getAttribute("data-cx")+" "+rotor.getAttribute("data-cy")+")");
+  }
+  rafId = requestAnimationFrame(animFrame);
+}
+function applyAnim(){
+  document.body.classList.toggle("anim-off", !state.anim);
+  var btn = $("animToggle");
+  btn.textContent = state.anim ? "ANIM: ON" : "ANIM: OFF";
+  btn.setAttribute("aria-pressed", String(state.anim));
+  if(state.anim){
+    if(rafId===null){ lastFrame = null; rafId = requestAnimationFrame(animFrame); }
+  } else if(rafId!==null){
+    cancelAnimationFrame(rafId); rafId = null;
+  }
+}
+
+/* ---------- Symptom rescue ---------- */
+function renderSymptoms(){
+  $("symptomCards").innerHTML = D.symptoms.map(function(sy,i){
+    var chips = sy.cofactors.map(function(id){
+      return '<span class="cf-chip">'+esc(cofactorById(id).symbol)+'</span>';
+    }).join("");
+    return '<details class="symptom-card"><summary><span class="sy-num">S'+(i+1)+'</span>' +
+      '<span class="sy-title">'+esc(sy.title)+'</span><span class="sy-en">'+esc(sy.en)+'</span></summary>' +
+      '<div class="symptom-body"><p>'+esc(sy.mechanism)+'</p>' +
+      '<div class="cf-chips">'+chips+'</div><p>'+esc(sy.aux)+'</p>' +
+      '<button type="button" class="reproduce-btn" data-symptom="'+sy.id+'">この状態をシミュレーターで再現</button>' +
+      '</div></details>';
+  }).join("");
+  Array.prototype.forEach.call($("symptomCards").querySelectorAll("[data-symptom]"), function(btn){
+    btn.addEventListener("click", function(){
+      var sy = D.symptoms.filter(function(x){return x.id===btn.getAttribute("data-symptom");})[0];
+      if(!sy) return;
+      for(var k in state.cofactors) state.cofactors[k] = true;
+      sy.reproduceOff.forEach(function(id){ if(id in state.cofactors) state.cofactors[id] = false; });
+      state.phase = sy.phase;
+      save();
+      switchTab("circuit");
+      refreshSimulation();
+      var node = $("diagramWrap").querySelector('[data-step="'+sy.stepId+'"]');
+      if(node){
+        node.classList.add("selected");
+        node.scrollIntoView({behavior: state.anim ? "smooth" : "auto", block:"center"});
+      }
+    });
+  });
+}
+
+/* ---------- Pathways sliders ---------- */
+function clamp(v,lo,hi){ return Math.max(lo, Math.min(hi, v)); }
+function pathwayModel(mix, load){
+  var m = mix/100, L = load/100;
+  var glycolysis = clamp((1-m)*(16 + 84*Math.pow(L,1.25)) + m*(5 + 26*L*L), 2, 100);
+  var beta = clamp(m*(24 + 76*L)*(1 - 0.38*L*L) + (1-m)*(4 + 10*L), 2, 100);
+  var tca = clamp(28 + 66*L*(0.72 + 0.28*m) - 26*Math.max(0,L-0.78)/0.22*(1-m), 5, 100);
+  var etc = clamp(28 + 68*L*(0.7 + 0.3*m) - 22*Math.max(0,L-0.8)/0.2, 5, 100);
+  var eff = 98
+    - 34*Math.max(0,L-0.62)/0.38*(1 - 0.45*m)
+    - 26*m*Math.max(0,L-0.68)/0.32
+    - 6*m*(1-L);
+  var lactate = clamp((1-m)*Math.pow(L,2.2)*112 + m*Math.pow(L,3)*38 - 4, 0, 100);
+  return {glycolysis:glycolysis, beta:beta, tca:tca, etc:etc,
+          eff:clamp(eff,40,99), lactate:lactate};
+}
+function renderPathwaySliders(){
+  var mix = clamp(Math.round(state.fuelMix),0,100);
+  var load = clamp(Math.round(state.load),0,100);
+  state.fuelMix = mix; state.load = load;
+  $("fuelMixSlider").value = mix;
+  $("loadSlider").value = load;
+  $("fuelMixValue").textContent = "糖質 "+(100-mix)+"% / 脂質 "+mix+"%";
+  $("loadValue").textContent = load+"%";
+  var model = pathwayModel(mix, load);
+  var sim = lastSim || simulate();
+  var effPred = model.eff * (sim.eff/100);
+  var lactateVal = clamp(model.lactate*0.7 + sim.lactate*0.3, 0, 100);
+  var rows = [["解糖系",model.glycolysis],["β酸化",model.beta],
+              ["クエン酸回路",model.tca],["電子伝達系",model.etc]];
+  var bars = rows.map(function(r){
+    var v = Math.round(r[1]);
+    return '<div class="util-row"><span class="u-name">'+r[0]+'</span>' +
+      '<span class="util-track"><span class="util-fill'+(v>=85?" hot":"")+'" style="width:'+v+'%"></span></span>' +
+      '<span class="u-val">'+v+'%</span></div>';
+  }).join("");
+  $("pathwayModel").innerHTML = bars +
+    '<div class="model-summary">' +
+    '<div class="model-cell"><h3>ATP EFFICIENCY / 予想産生効率</h3><span class="model-value'+(effPred<70?" warn":"")+'">'+Math.round(effPred)+'%</span></div>' +
+    '<div class="model-cell"><h3>LACTATE RISK / 乳酸リスク</h3><span class="model-value'+(lactateVal>=60?" warn":"")+'">'+riskLabel(lactateVal)+'</span></div>' +
+    '</div>';
+}
+function onSliderInput(){
+  state.fuelMix = Number($("fuelMixSlider").value);
+  state.load = Number($("loadSlider").value);
+  state.preset = "custom";
+  var fuel = state.fuelMix >= 50 ? "lipid" : "glucose";
+  if(fuel !== state.fuel){ state.fuel = fuel; renderFuel(); }
+  Array.prototype.forEach.call($("presetGrid").querySelectorAll("[data-preset]"), function(b){
+    b.classList.remove("is-active");
+  });
+  save(); renderPathwaySliders();
+}
+
+/* ---------- JSON export / import ---------- */
+function exportJson(){
+  var payload = {
+    app:"ATP ENGINE", version:2, exportedAt:new Date().toISOString(),
+    state:{resolution:state.resolution, fuel:state.fuel, preset:state.preset,
+           phase:state.phase, cofactors:state.cofactors, quiz:state.quiz,
+           anim:state.anim, fuelMix:state.fuelMix, load:state.load}
+  };
+  var blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "atp-engine-data.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  var st = $("dataStatus"); st.textContent = "EXPORTED / atp-engine-data.json"; st.classList.remove("warn");
+}
+function importJson(file){
+  var st = $("dataStatus");
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var data = JSON.parse(String(reader.result));
+      var src = data && data.state ? data.state : data;
+      if(!src || typeof src !== "object") throw new Error("invalid");
+      if(["simple","standard","detail"].indexOf(src.resolution)>=0) state.resolution = src.resolution;
+      if(["glucose","lipid"].indexOf(src.fuel)>=0) state.fuel = src.fuel;
+      if(typeof src.preset === "string") state.preset = src.preset;
+      if(D.phases.some(function(p){return p.id===src.phase;})) state.phase = src.phase;
+      if(src.cofactors) for(var k in state.cofactors) if(k in src.cofactors) state.cofactors[k] = !!src.cofactors[k];
+      if(src.quiz && Array.isArray(src.quiz.answers)) state.quiz = Object.assign(state.quiz, src.quiz);
+      if(typeof src.anim === "boolean") state.anim = src.anim;
+      if(typeof src.fuelMix === "number") state.fuelMix = clamp(src.fuelMix,0,100);
+      if(typeof src.load === "number") state.load = clamp(src.load,0,100);
+      save();
+      renderResolution(); refreshSimulation(); renderFuel(); renderPresets(); renderQuiz(); applyAnim();
+      st.textContent = "IMPORTED / 設定を反映しました"; st.classList.remove("warn");
+    }catch(e){
+      st.textContent = "IMPORT FAILED / JSONを確認してください"; st.classList.add("warn");
+    }
+  };
+  reader.readAsText(file);
+}
+
 /* ---------- Tabs ---------- */
 function switchTab(tab){
   state.tab = tab;
@@ -538,11 +768,24 @@ $("cofactorAllOn").addEventListener("click", function(){
 $("fuelToggle").addEventListener("click", function(e){
   var btn = e.target.closest("[data-fuel]");
   if(!btn) return;
-  state.fuel = btn.getAttribute("data-fuel"); save(); renderFuel();
+  state.fuel = btn.getAttribute("data-fuel");
+  state.fuelMix = state.fuel==="lipid" ? 85 : 15;
+  save(); renderFuel(); renderPathwaySliders();
 });
 $("quizReset").addEventListener("click", function(){
   state.quiz = {index:0, answers:[], finished:false, best:null, plays:0};
   save(); renderQuiz();
+});
+$("animToggle").addEventListener("click", function(){
+  state.anim = !state.anim; save(); applyAnim();
+});
+$("fuelMixSlider").addEventListener("input", onSliderInput);
+$("loadSlider").addEventListener("input", onSliderInput);
+$("exportJson").addEventListener("click", exportJson);
+$("importJsonBtn").addEventListener("click", function(){ $("importJsonFile").click(); });
+$("importJsonFile").addEventListener("change", function(e){
+  if(e.target.files && e.target.files[0]) importJson(e.target.files[0]);
+  e.target.value = "";
 });
 $("sheetClose").addEventListener("click", closeDetail);
 $("sheetBackdrop").addEventListener("click", closeDetail);
@@ -552,10 +795,13 @@ document.addEventListener("keydown", function(e){
 
 /* ---------- Init ---------- */
 renderResolution();
+renderSymptoms();
 refreshSimulation();
 renderFuel();
 renderPresets();
+renderPathwaySliders();
 renderQuiz();
+applyAnim();
 switchTab("circuit");
 
 if("serviceWorker" in navigator){

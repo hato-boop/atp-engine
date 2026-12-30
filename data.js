@@ -81,10 +81,32 @@ window.ATP_DATA = {
     {id:"e7", phase:"etc", num:7, label:"複合体V", substrate:"H⁺の流入", product:"ATP", enzyme:"ATP合成酵素", cofactors:["Mg"], energy:"ATP 約26〜28（全体）", feeling:"H⁺の落差で回る回転モーター。Mg不足では合成そのものが鈍る。"}
   ],
   presets: [
-    {id:"rest", name:"安静時", en:"REST", fuel:"糖質＋脂質（混合）", bars:{glycolysis:30,pdh:35,tca:40,etc:40}, lactate:"低", note:"需要が低く、全フェーズがゆっくり回る。燃料は糖と脂質の混合。"},
-    {id:"jog", name:"5kmジョギング", en:"JOG 5KM", fuel:"脂質寄り（有酸素）", bars:{glycolysis:55,pdh:70,tca:85,etc:85}, lactate:"低〜中", note:"酸素供給が追いつく範囲で、クエン酸回路と電子伝達系が主役。脂質のβ酸化も並走する。"},
-    {id:"sprint", name:"高強度スプリント", en:"SPRINT", fuel:"糖質（解糖系優位）", bars:{glycolysis:100,pdh:45,tca:40,etc:40}, lactate:"高", note:"ATP需要が酸素供給を上回り、解糖系が全開。ピルビン酸は乳酸側へ流れ、NAD⁺を再生して回し続ける。"},
-    {id:"fast", name:"18時間断食", en:"FAST 18H", fuel:"脂質・ケトン体優位", bars:{glycolysis:15,pdh:20,tca:75,etc:75}, lactate:"低", note:"解糖系とPDHを抑え、脂肪酸のβ酸化とケトン体からアセチルCoAを供給。回路の後半が主役になる。"}
+    {id:"rest", name:"安静時", en:"REST", mix:35, load:15, fuel:"糖質＋脂質（混合）", bars:{glycolysis:30,pdh:35,tca:40,etc:40}, lactate:"低", note:"需要が低く、全フェーズがゆっくり回る。燃料は糖と脂質の混合。"},
+    {id:"jog", name:"5kmジョギング", en:"JOG 5KM", mix:65, load:55, fuel:"脂質寄り（有酸素）", bars:{glycolysis:55,pdh:70,tca:85,etc:85}, lactate:"低〜中", note:"酸素供給が追いつく範囲で、クエン酸回路と電子伝達系が主役。脂質のβ酸化も並走する。"},
+    {id:"sprint", name:"高強度スプリント", en:"SPRINT", mix:10, load:95, fuel:"糖質（解糖系優位）", bars:{glycolysis:100,pdh:45,tca:40,etc:40}, lactate:"高", note:"ATP需要が酸素供給を上回り、解糖系が全開。ピルビン酸は乳酸側へ流れ、NAD⁺を再生して回し続ける。"},
+    {id:"fast", name:"18時間断食", en:"FAST 18H", mix:90, load:20, fuel:"脂質・ケトン体優位", bars:{glycolysis:15,pdh:20,tca:75,etc:75}, lactate:"低", note:"解糖系とPDHを抑え、脂肪酸のβ酸化とケトン体からアセチルCoAを供給。回路の後半が主役になる。"}
+  ],
+  symptoms: [
+    {id:"postmeal", title:"食後の強い眠気・だるさ", en:"POST-MEAL SLUMP",
+     mechanism:"糖質が一気に入ると解糖系が先行し、ピルビン酸をアセチルCoAへ変えるPDHリンク反応が追いつかないと、糖のエネルギーがミトコンドリアで使い切れず渋滞します。",
+     cofactors:["B1","Mg","aLA"], reproduceOff:["B1","Mg","aLA"], phase:"pdh", stepId:"p1",
+     aux:"PDH複合体はB1・B2・B3・B5・α-LA・Mgが集まる関所。ここが回路のどこで詰まるか、シミュレーターで確認できます。"},
+    {id:"late-exercise", title:"運動後半の急なバテ・脚が重い", en:"LATE-EXERCISE FATIGUE",
+     mechanism:"運動が続くと乳酸がたまりやすく、電子伝達系の出力が落ちるとATP供給が需要に追いつかなくなります。電子の受け渡し役が不足すると後半で急に重くなります。",
+     cofactors:["Fe","CoQ10","B2"], reproduceOff:["Fe","CoQ10","B2"], phase:"etc", stepId:"e3",
+     aux:"Feは複合体I〜IVとシトクロムcの部品、CoQ10は電子の合流点、B2は複合体I・IIの入口を支えます。"},
+    {id:"cold-morning", title:"朝からエンジンがかからない・冷えやすい", en:"SLOW START / COLD",
+     mechanism:"クエン酸回路の回転が低いと、電子回収も熱産生も上がりにくくなります。回路の複数ステップに関わる補因子が不足すると、全体の回転数が落ちます。",
+     cofactors:["Fe","Mg","B1","B2","B3","B5"], reproduceOff:["Fe","Mg","B2","B3"], phase:"tca", stepId:"t4",
+     aux:"B群は回路の脱水素・脱炭酸ステップに広く関与します。再現では代表としてB2・B3をOFFにします。"},
+    {id:"fasting-dizzy", title:"空腹時や糖質控えめ時のフラつき", en:"FASTING LIGHTHEADEDNESS",
+     mechanism:"糖が乏しいときは脂肪酸のβ酸化とケトン体へ燃料を切り替える必要があります。切り替えが遅れると、解糖系を落とした分を脂質側で補えず供給が不安定になります。",
+     cofactors:["B2"], reproduceOff:["B2"], phase:"etc", stepId:"e2",
+     aux:"補助解説：カルニチンは長鎖脂肪酸をミトコンドリア内へ運ぶシャトル役。β酸化の電子はB2（FAD）経由で複合体IIから電子伝達系へ入ります。"},
+    {id:"oxidative", title:"疲労が抜けにくい・酸化ストレス感", en:"OXIDATIVE STRESS FEELING",
+     mechanism:"電子伝達系で電子が滞留すると、酸素へ電子が漏れて活性酸素（ROS）が増えやすくなります。合流点や関所の渋滞が、出力低下とROS増加を同時に招きます。",
+     cofactors:["CoQ10","aLA"], reproduceOff:["CoQ10","aLA"], phase:"etc", stepId:"e3",
+     aux:"補助解説：セレンはグルタチオンペルオキシダーゼなど抗酸化酵素の材料として、ROSの処理側を支えます（本アプリのスイッチ対象外）。"}
   ],
   quiz: [
     {q:"ビタミンB1が不足すると、最も渋滞しやすい関所はどこ？",

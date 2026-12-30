@@ -25,7 +25,8 @@
       <h1>ATP ENGINE</h1>
       <p class="header-sub">MITOCHONDRIA / CELLULAR ENERGY METABOLISM</p>
     </div>
-    <div class="header-ver mono">v1.0</div>
+    <button type="button" class="mini-btn mono anim-toggle" id="animToggle" aria-pressed="true">ANIM: ON</button>
+    <div class="header-ver mono">v2.0</div>
   </div>
   <section class="meter" aria-label="出力メーター">
     <div class="meter-main">
@@ -91,6 +92,11 @@
       <h2 class="mono card-title">COFACTOR MASTER</h2>
       <p class="card-note">補因子ごとの関与ステップ・ボトルネック挙動・体感サイン。ステップ名をタップするとCircuitの該当ステップへジャンプします。</p>
     </div>
+    <div class="card">
+      <h2 class="mono card-title">SYMPTOM RESCUE</h2>
+      <p class="card-note">不調・体感からの逆引き（学習用）。症状カードをタップすると、関連する回路の渋滞ポイントと補因子が開きます。これは診断ではなく、仕組みを学ぶための一般的な説明です。</p>
+      <div id="symptomCards"></div>
+    </div>
     <div id="cofactorCards"></div>
   </section>
 
@@ -104,6 +110,21 @@
         </div>
       </div>
       <div id="fuelView"></div>
+    </div>
+    <div class="card">
+      <h2 class="mono card-title">FUEL MIX / LOAD</h2>
+      <div class="slider-block">
+        <div class="slider-head"><span class="mono slider-label">FUEL MIX</span><span class="mono slider-value" id="fuelMixValue"></span></div>
+        <input type="range" id="fuelMixSlider" min="0" max="100" step="1" aria-label="燃料ミックス（糖質から脂質・ケトン）">
+        <div class="slider-scale mono"><span>糖質 100%</span><span>脂質/ケトン 100%</span></div>
+      </div>
+      <div class="slider-block">
+        <div class="slider-head"><span class="mono slider-label">LOAD</span><span class="mono slider-value" id="loadValue"></span></div>
+        <input type="range" id="loadSlider" min="0" max="100" step="1" aria-label="運動強度（安静から最大負荷）">
+        <div class="slider-scale mono"><span>安静 0%</span><span>最大負荷 100%</span></div>
+      </div>
+      <div id="pathwayModel"></div>
+      <p class="note-text">予想ATP産生効率と乳酸リスクは、現在の補因子スイッチ状態も反映した学習用の概算です。プリセットを選ぶとスライダーも連動します。</p>
     </div>
     <div class="card">
       <h2 class="mono card-title">DAILY ACTION PRESETS</h2>
@@ -122,6 +143,16 @@
       <div class="quiz-actions">
         <button type="button" class="mini-btn mono" id="quizReset">RESET</button>
       </div>
+    </div>
+    <div class="card">
+      <h2 class="mono card-title">DATA / JSON</h2>
+      <p class="card-note">現在のスイッチ設定・表示モード・スライダー・クイズ成績をJSONファイルとして書き出し／読み込みできます。</p>
+      <div class="data-actions">
+        <button type="button" class="mini-btn mono" id="exportJson">EXPORT JSON</button>
+        <button type="button" class="mini-btn mono" id="importJsonBtn">IMPORT JSON</button>
+        <input type="file" id="importJsonFile" accept="application/json,.json" hidden>
+      </div>
+      <p class="mono data-status" id="dataStatus" aria-live="polite"></p>
     </div>
     <div class="card">
       <h2 class="mono card-title">NOTE</h2>
