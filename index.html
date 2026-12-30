@@ -26,32 +26,33 @@
       <p class="header-sub">MITOCHONDRIA / CELLULAR ENERGY METABOLISM</p>
     </div>
     <button type="button" class="mini-btn mono anim-toggle" id="animToggle" aria-pressed="true">ANIM: ON</button>
-    <div class="header-ver mono">v2.0</div>
+    <div class="header-ver mono">v3.0</div>
   </div>
   <section class="meter" aria-label="出力メーター">
     <div class="meter-main">
       <div class="meter-atp">
-        <span class="meter-label mono">ATP OUTPUT</span>
+        <span class="meter-label mono">ATP OUTPUT / 産生量</span>
         <span class="meter-value mono"><span id="meterAtp">32</span><span class="meter-unit"> / GLUCOSE</span></span>
       </div>
       <div class="meter-eff">
-        <span class="meter-label mono">EFFICIENCY</span>
+        <span class="meter-label mono">EFFICIENCY / 効率</span>
         <span class="meter-eff-value mono" id="meterEff">100%</span>
       </div>
     </div>
     <div class="segment-bar" id="segmentBar" aria-hidden="true"></div>
     <div class="meter-risks">
       <div class="risk">
-        <span class="mono risk-label">LACTATE RISK</span>
+        <span class="mono risk-label">乳酸 LACTATE</span>
         <span class="risk-track"><span class="risk-fill" id="lactateFill"></span></span>
         <span class="mono risk-value" id="lactateValue">LOW</span>
       </div>
       <div class="risk">
-        <span class="mono risk-label">ROS RISK</span>
+        <span class="mono risk-label">活性酸素 ROS</span>
         <span class="risk-track"><span class="risk-fill" id="rosFill"></span></span>
         <span class="mono risk-value" id="rosValue">LOW</span>
       </div>
     </div>
+    <p class="meter-status" id="meterStatus" aria-live="polite"></p>
   </section>
 </header>
 
@@ -69,7 +70,8 @@
       <div class="phase-tabs" id="phaseTabs" role="tablist" aria-label="フェーズ切替"></div>
       <div class="phase-info" id="phaseInfo"></div>
       <div class="diagram-wrap" id="diagramWrap"></div>
-      <p class="diagram-hint mono">TAP A NODE FOR DETAIL / ORANGE = BOTTLENECK</p>
+      <p class="diagram-hint mono">図のノード、または下のリストをタップで詳細 ／ オレンジ＝ボトルネック</p>
+      <div class="step-list" id="stepList" aria-label="ステップ一覧"></div>
     </div>
 
     <div class="card">
@@ -91,6 +93,7 @@
     <div class="card">
       <h2 class="mono card-title">COFACTOR MASTER</h2>
       <p class="card-note">補因子ごとの関与ステップ・ボトルネック挙動・体感サイン。ステップ名をタップするとCircuitの該当ステップへジャンプします。</p>
+      <div class="cf-nav" id="cofactorNav" aria-label="補因子へジャンプ"></div>
     </div>
     <div class="card">
       <h2 class="mono card-title">SYMPTOM RESCUE</h2>
@@ -112,7 +115,13 @@
       <div id="fuelView"></div>
     </div>
     <div class="card">
+      <h2 class="mono card-title">DAILY ACTION PRESETS</h2>
+      <div class="preset-grid" id="presetGrid"></div>
+      <div id="presetView"></div>
+    </div>
+    <div class="card">
       <h2 class="mono card-title">FUEL MIX / LOAD</h2>
+      <p class="card-note">プリセットを選んだあと、2本のスライダーで細かく調整できます。</p>
       <div class="slider-block">
         <div class="slider-head"><span class="mono slider-label">FUEL MIX</span><span class="mono slider-value" id="fuelMixValue"></span></div>
         <input type="range" id="fuelMixSlider" min="0" max="100" step="1" aria-label="燃料ミックス（糖質から脂質・ケトン）">
@@ -125,11 +134,6 @@
       </div>
       <div id="pathwayModel"></div>
       <p class="note-text">予想ATP産生効率と乳酸リスクは、現在の補因子スイッチ状態も反映した学習用の概算です。プリセットを選ぶとスライダーも連動します。</p>
-    </div>
-    <div class="card">
-      <h2 class="mono card-title">DAILY ACTION PRESETS</h2>
-      <div class="preset-grid" id="presetGrid"></div>
-      <div id="presetView"></div>
     </div>
   </section>
 
@@ -164,6 +168,7 @@
 <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
 <aside class="detail-sheet" id="detailSheet" hidden aria-label="ステップ詳細">
   <div class="sheet-handle" aria-hidden="true"></div>
+  <button type="button" class="sheet-close-top mono" id="sheetCloseTop" aria-label="詳細を閉じる">× CLOSE</button>
   <div id="detailContent"></div>
   <button type="button" class="sheet-close mono" id="sheetClose">CLOSE</button>
 </aside>

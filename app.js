@@ -115,6 +115,18 @@ function renderMeter(){
     val.textContent = riskLabel(r[2]);
     val.classList.toggle("warn", r[2] >= 60);
   });
+  var offIds = Object.keys(state.cofactors).filter(function(id){ return !state.cofactors[id]; });
+  var status = $("meterStatus");
+  if(status){
+    if(offIds.length){
+      var names = offIds.map(function(id){ return cofactorById(id).symbol; }).join(" / ");
+      status.innerHTML = '<span class="status-dot" aria-hidden="true"></span>ボトルネック発生中：<strong>'+esc(names)+'</strong> がOFF（下のCOFACTOR MATRIXで戻せます）';
+      status.classList.add("warn");
+    } else {
+      status.innerHTML = '<span class="status-dot ok" aria-hidden="true"></span>全補因子ON ／ ボトルネックなし';
+      status.classList.remove("warn");
+    }
+  }
   return sim;
 }
 
@@ -162,7 +174,7 @@ function arrowV(x, y1, y2, bottleneck){
 }
 function linearDiagram(steps, opts){
   opts = opts || {};
-  var W = 360, nodeW = 300, nodeH = state.resolution==="detail" ? 66 : 56, gap = 26;
+  var W = 360, nodeW = 304, nodeH = state.resolution==="detail" ? 72 : 62, gap = 24;
   var H = steps.length*(nodeH+gap) - gap + 16;
   var x = (W-nodeW)/2;
   var out = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="回路図">';
@@ -217,7 +229,7 @@ function linearDiagram(steps, opts){
   return out;
 }
 function tcaDiagram(steps){
-  var W = 360, H = 360, cx = 180, cy = 180, R = 128, r = 40;
+  var W = 360, H = 368, cx = 180, cy = 184, R = 124, r = 44;
   var out = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="クエン酸回路 円形図">';
   out += '<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="none" stroke="#D0D0C8" stroke-width="1.5" stroke-dasharray="4 4"/>';
   steps.forEach(function(step,i){
@@ -245,7 +257,7 @@ function tcaDiagram(steps){
     var main = state.resolution==="simple" ? step.product : step.product;
     var lines = wrapText(main, 7);
     lines.forEach(function(line,j){
-      out += '<text class="n-main" x="'+x+'" y="'+(y-4+(j-(lines.length-1)/2)*15)+'" text-anchor="middle" dominant-baseline="middle" font-size="11.5">'+esc(line)+'</text>';
+      out += '<text class="n-main" x="'+x+'" y="'+(y-4+(j-(lines.length-1)/2)*15)+'" text-anchor="middle" dominant-baseline="middle" font-size="12.5">'+esc(line)+'</text>';
     });
     var sub = "";
     if(state.resolution==="detail") sub = step.energy;
@@ -317,6 +329,28 @@ function renderDiagram(){
       if(e.key==="Enter" || e.key===" "){ e.preventDefault(); openDetail(node.getAttribute("data-step")); }
     });
   });
+  renderStepList(steps);
+}
+function renderStepList(steps){
+  var el = $("stepList");
+  if(!el) return;
+  el.innerHTML = '<div class="step-list-head mono">STEPS / ステップ一覧</div>' + steps.map(function(step){
+    var bn = stepBottleneck(step);
+    var title = step.label ? step.label : step.substrate+" → "+step.product;
+    var syms = step.cofactors.length
+      ? step.cofactors.map(function(id){ return cofactorById(id).symbol; }).join(" · ")
+      : "補因子なし";
+    return '<button type="button" class="step-row'+(bn?" bottleneck":"")+'" data-step-row="'+step.id+'">' +
+      '<span class="sr-num mono">'+step.num+'</span>' +
+      '<span class="sr-main"><span class="sr-title">'+esc(title)+'</span>' +
+      '<span class="sr-sub">'+esc(step.enzyme)+' ／ '+esc(syms)+'</span></span>' +
+      '<span class="sr-energy mono">'+esc(step.energy)+'</span>' +
+      (bn ? '<span class="sr-badge mono">▲ 詰まり</span>' : '<span class="sr-arrow" aria-hidden="true">›</span>') +
+      '</button>';
+  }).join("");
+  Array.prototype.forEach.call(el.querySelectorAll("[data-step-row]"), function(btn){
+    btn.addEventListener("click", function(){ openDetail(btn.getAttribute("data-step-row")); });
+  });
 }
 function renderResolution(){
   Array.prototype.forEach.call($("resolutionToggle").querySelectorAll("button"), function(b){
@@ -384,6 +418,19 @@ function closeDetail(){
 
 /* ---------- Cofactors tab ---------- */
 function renderCofactorCards(){
+  var nav = $("cofactorNav");
+  if(nav){
+    nav.innerHTML = D.cofactors.map(function(c){
+      var off = c.toggle && !state.cofactors[c.id];
+      return '<button type="button" class="cf-nav-chip mono'+(off?" is-off":"")+'" data-cf-nav="'+c.id+'">'+esc(c.symbol)+(off?" OFF":"")+'</button>';
+    }).join("");
+    Array.prototype.forEach.call(nav.querySelectorAll("[data-cf-nav]"), function(btn){
+      btn.addEventListener("click", function(){
+        var card = document.getElementById("cf-card-"+btn.getAttribute("data-cf-nav"));
+        if(card) card.scrollIntoView({behavior: state.anim ? "smooth" : "auto", block:"start"});
+      });
+    });
+  }
   $("cofactorCards").innerHTML = D.cofactors.map(function(c){
     var steps = D.steps.filter(function(s){return s.cofactors.indexOf(c.id)>=0;});
     var off = c.toggle && !state.cofactors[c.id];
@@ -393,7 +440,7 @@ function renderCofactorCards(){
       var name = s.label || (s.substrate+" → "+s.product);
       return '<button type="button" class="step-chip" data-jump="'+s.id+'"><span class="chip-phase">'+esc(ph.name)+'</span>'+esc(name)+'</button>';
     }).join("");
-    return '<article class="cf-card'+(off?" is-off":"")+'">' +
+    return '<article class="cf-card'+(off?" is-off":"")+'" id="cf-card-'+c.id+'">' +
       '<div class="cf-card-head"><span class="sym">'+esc(c.symbol)+'</span><span class="nm">'+esc(c.name)+'</span>' +
       '<span class="kind">'+esc(c.kind)+'</span><span class="state">'+stateTxt+'</span></div>' +
       '<div class="cf-sec"><h3>ROLE / 役割</h3><p>'+esc(c.role)+'</p></div>' +
@@ -693,7 +740,7 @@ function onSliderInput(){
 /* ---------- JSON export / import ---------- */
 function exportJson(){
   var payload = {
-    app:"ATP ENGINE", version:2, exportedAt:new Date().toISOString(),
+    app:"ATP ENGINE", version:3, exportedAt:new Date().toISOString(),
     state:{resolution:state.resolution, fuel:state.fuel, preset:state.preset,
            phase:state.phase, cofactors:state.cofactors, quiz:state.quiz,
            anim:state.anim, fuelMix:state.fuelMix, load:state.load}
@@ -734,7 +781,9 @@ function importJson(file){
 }
 
 /* ---------- Tabs ---------- */
+var tabScroll = {};
 function switchTab(tab){
+  tabScroll[state.tab] = window.scrollY || 0;
   state.tab = tab;
   ["circuit","cofactors","pathways","lab"].forEach(function(t){
     $("panel-"+t).hidden = t !== tab;
@@ -742,7 +791,7 @@ function switchTab(tab){
   Array.prototype.forEach.call(document.querySelectorAll(".tab-btn"), function(b){
     b.classList.toggle("is-active", b.getAttribute("data-tab")===tab);
   });
-  window.scrollTo(0,0);
+  window.scrollTo(0, tabScroll[tab] || 0);
 }
 
 /* ---------- Wire up ---------- */
@@ -788,6 +837,7 @@ $("importJsonFile").addEventListener("change", function(e){
   e.target.value = "";
 });
 $("sheetClose").addEventListener("click", closeDetail);
+$("sheetCloseTop").addEventListener("click", closeDetail);
 $("sheetBackdrop").addEventListener("click", closeDetail);
 document.addEventListener("keydown", function(e){
   if(e.key==="Escape" && !$("detailSheet").hidden) closeDetail();
