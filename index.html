@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ATP ENGINE — ミトコンドリア代謝シミュレーター</title>
+<meta name="description" content="解糖系・PDHリンク反応・クエン酸回路・電子伝達系を、補因子スイッチでインタラクティブに学べるオフラインPWA。">
+<meta name="theme-color" content="#F4F4F0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ATP ENGINE">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="34" height="34"><rect x="2" y="8" width="36" height="24" rx="12" fill="none" stroke="#1A1A1A" stroke-width="2.4"/><path d="M8 20 q4 -8 8 0 q4 8 8 0 q4 -8 8 0" fill="none" stroke="#FF5500" stroke-width="2.4"/></svg>
+    </div>
+    <div class="header-text">
+      <h1>ATP ENGINE</h1>
+      <p class="header-sub">MITOCHONDRIA / CELLULAR ENERGY METABOLISM</p>
+    </div>
+    <div class="header-ver mono">v1.0</div>
+  </div>
+  <section class="meter" aria-label="出力メーター">
+    <div class="meter-main">
+      <div class="meter-atp">
+        <span class="meter-label mono">ATP OUTPUT</span>
+        <span class="meter-value mono"><span id="meterAtp">32</span><span class="meter-unit"> / GLUCOSE</span></span>
+      </div>
+      <div class="meter-eff">
+        <span class="meter-label mono">EFFICIENCY</span>
+        <span class="meter-eff-value mono" id="meterEff">100%</span>
+      </div>
+    </div>
+    <div class="segment-bar" id="segmentBar" aria-hidden="true"></div>
+    <div class="meter-risks">
+      <div class="risk">
+        <span class="mono risk-label">LACTATE RISK</span>
+        <span class="risk-track"><span class="risk-fill" id="lactateFill"></span></span>
+        <span class="mono risk-value" id="lactateValue">LOW</span>
+      </div>
+      <div class="risk">
+        <span class="mono risk-label">ROS RISK</span>
+        <span class="risk-track"><span class="risk-fill" id="rosFill"></span></span>
+        <span class="mono risk-value" id="rosValue">LOW</span>
+      </div>
+    </div>
+  </section>
+</header>
+
+<main id="main">
+  <section class="tab-panel" id="panel-circuit" aria-label="Circuit">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="mono">RESOLUTION</h2>
+        <div class="segmented" id="resolutionToggle" role="group" aria-label="解像度切替">
+          <button type="button" data-res="simple">簡易<span>体感</span></button>
+          <button type="button" data-res="standard">標準<span>栄養</span></button>
+          <button type="button" data-res="detail">詳細<span>酵素名</span></button>
+        </div>
+      </div>
+      <div class="phase-tabs" id="phaseTabs" role="tablist" aria-label="フェーズ切替"></div>
+      <div class="phase-info" id="phaseInfo"></div>
+      <div class="diagram-wrap" id="diagramWrap"></div>
+      <p class="diagram-hint mono">TAP A NODE FOR DETAIL / ORANGE = BOTTLENECK</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="mono">COFACTOR MATRIX</h2>
+        <button type="button" class="mini-btn mono" id="cofactorAllOn">ALL ON</button>
+      </div>
+      <p class="card-note">スイッチをOFFにすると、その補因子を必要とするステップが渋滞し、出力メーターとリスク表示が連動します。</p>
+      <div class="cofactor-grid" id="cofactorGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="mono card-title">YIELD NOTE</h2>
+      <p class="note-text">電子伝達系のATPは約26〜28、グルコース1分子の合計は約30〜32 ATP（NADH＝2.5、FADH₂＝1.5として計算）。旧基準（NADH＝3、FADH₂＝2）では38 ATPとされていました。細胞質NADHのシャトル方式（リンゴ酸-アスパラギン酸／グリセロールリン酸）でも合計は変わります。本アプリは学習用の概算モデルです。</p>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="panel-cofactors" aria-label="Cofactors" hidden>
+    <div class="card">
+      <h2 class="mono card-title">COFACTOR MASTER</h2>
+      <p class="card-note">補因子ごとの関与ステップ・ボトルネック挙動・体感サイン。ステップ名をタップするとCircuitの該当ステップへジャンプします。</p>
+    </div>
+    <div id="cofactorCards"></div>
+  </section>
+
+  <section class="tab-panel" id="panel-pathways" aria-label="Pathways" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="mono">FUEL MODE</h2>
+        <div class="segmented two" id="fuelToggle" role="group" aria-label="燃料モード切替">
+          <button type="button" data-fuel="glucose">糖質<span>グルコース</span></button>
+          <button type="button" data-fuel="lipid">脂質<span>β酸化/ケトン体</span></button>
+        </div>
+      </div>
+      <div id="fuelView"></div>
+    </div>
+    <div class="card">
+      <h2 class="mono card-title">DAILY ACTION PRESETS</h2>
+      <div class="preset-grid" id="presetGrid"></div>
+      <div id="presetView"></div>
+    </div>
+  </section>
+
+  <section class="tab-panel" id="panel-lab" aria-label="Lab" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="mono">BOTTLENECK QUIZ</h2>
+        <span class="mono quiz-score" id="quizScore"></span>
+      </div>
+      <div id="quizView"></div>
+      <div class="quiz-actions">
+        <button type="button" class="mini-btn mono" id="quizReset">RESET</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="mono card-title">NOTE</h2>
+      <p class="note-text">本アプリはエネルギー代謝の仕組みを学ぶためのシミュレーターです。体感サインは一般的な説明であり、健康状態の診断や、サプリメントの開始・中止の判断には使えません。</p>
+    </div>
+  </section>
+</main>
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+<aside class="detail-sheet" id="detailSheet" hidden aria-label="ステップ詳細">
+  <div class="sheet-handle" aria-hidden="true"></div>
+  <div id="detailContent"></div>
+  <button type="button" class="sheet-close mono" id="sheetClose">CLOSE</button>
+</aside>
+
+<nav class="tab-bar" aria-label="メインナビゲーション">
+  <button type="button" class="tab-btn is-active" data-tab="circuit"><span class="tab-icon mono">01</span><span class="tab-name mono">Circuit</span></button>
+  <button type="button" class="tab-btn" data-tab="cofactors"><span class="tab-icon mono">02</span><span class="tab-name mono">Cofactors</span></button>
+  <button type="button" class="tab-btn" data-tab="pathways"><span class="tab-icon mono">03</span><span class="tab-name mono">Pathways</span></button>
+  <button type="button" class="tab-btn" data-tab="lab"><span class="tab-icon mono">04</span><span class="tab-name mono">Lab</span></button>
+</nav>
+
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
