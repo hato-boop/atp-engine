@@ -12,6 +12,7 @@ var state = {
   preset:"rest",
   anim: !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches),
   fuelMix:35, load:15,
+  metaphor:"plain", course:{index:0, done:false},
   cofactors:{Mg:true,B1:true,B2:true,B3:true,B5:true,Fe:true,CoQ10:true,aLA:true},
   quiz:{index:0, answers:[], finished:false, best:null, plays:0}
 };
@@ -27,13 +28,16 @@ try{
     if(typeof saved.load === "number") state.load = saved.load;
     if(saved.cofactors) for(var k in state.cofactors) if(k in saved.cofactors) state.cofactors[k] = !!saved.cofactors[k];
     if(saved.quiz) state.quiz = Object.assign(state.quiz, saved.quiz);
+    if(saved.metaphor && ["plain","power","factory","wheel"].indexOf(saved.metaphor)>=0) state.metaphor = saved.metaphor;
+    if(saved.course) state.course = Object.assign(state.course, saved.course);
   }
 }catch(e){}
 function save(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify({
     resolution:state.resolution, fuel:state.fuel, preset:state.preset,
     phase:state.phase, cofactors:state.cofactors, quiz:state.quiz,
-    anim:state.anim, fuelMix:state.fuelMix, load:state.load
+    anim:state.anim, fuelMix:state.fuelMix, load:state.load,
+    metaphor:state.metaphor, course:state.course
   })); }catch(e){}
 }
 
@@ -743,10 +747,11 @@ function onSliderInput(){
 /* ---------- JSON export / import ---------- */
 function exportJson(){
   var payload = {
-    app:"ATP ENGINE", version:5, dataRevision:(D.meta&&D.meta.revision)||"2026-12-30", exportedAt:new Date().toISOString(),
+    app:"ATP ENGINE", version:7, dataRevision:(D.meta&&D.meta.revision)||"2026-12-30", exportedAt:new Date().toISOString(),
     state:{resolution:state.resolution, fuel:state.fuel, preset:state.preset,
            phase:state.phase, cofactors:state.cofactors, quiz:state.quiz,
-           anim:state.anim, fuelMix:state.fuelMix, load:state.load}
+           anim:state.anim, fuelMix:state.fuelMix, load:state.load,
+           metaphor:state.metaphor, course:state.course}
   };
   var blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
   var url = URL.createObjectURL(blob);
@@ -773,8 +778,10 @@ function importJson(file){
       if(typeof src.anim === "boolean") state.anim = src.anim;
       if(typeof src.fuelMix === "number") state.fuelMix = clamp(src.fuelMix,0,100);
       if(typeof src.load === "number") state.load = clamp(src.load,0,100);
+      if(["plain","power","factory","wheel"].indexOf(src.metaphor)>=0) state.metaphor = src.metaphor;
+      if(src.course && typeof src.course === "object") state.course = Object.assign(state.course, src.course);
       save();
-      renderResolution(); refreshSimulation(); renderFuel(); renderPresets(); renderQuiz(); applyAnim();
+      renderResolution(); refreshSimulation(); renderFuel(); renderPresets(); renderQuiz(); renderGuide(); applyAnim();
       st.textContent = "読み込み完了／設定を反映しました"; st.classList.remove("warn");
     }catch(e){
       st.textContent = "読み込み失敗／JSONを確認してください"; st.classList.add("warn");
@@ -783,12 +790,271 @@ function importJson(file){
   reader.readAsText(file);
 }
 
+/* ---------- Guide tab (beginner) ---------- */
+var METAPHORS = {
+  plain:{label:"通常",
+    atp:["ATPは、体の中で使える「エネルギーの通貨」です。",
+         "食べ物から取り出したエネルギーで、ADP＋リン酸（Pi）からATPが作られます（充電）。",
+         "筋肉を動かす・体温を保つ・ものを作るなど、仕事をするときにATPがADPに戻ってエネルギーを渡します（放電）。"],
+    mito:"ミトコンドリアは、食べ物由来の燃料を酸素で燃やし、そのエネルギーでATPを大量に作る場所です。グルコース1分子から作れる約30〜32 ATPの大部分は、ここで作られます。",
+    etc:"電子伝達系は、NADHなどから受け取った電子を複合体I→III→IVへ渡しながら、水素イオン（H⁺）を膜間腔へ汲み上げます。そのH⁺がATP合成酵素を通って戻る流れで、ATPが作られます。",
+    cofactor:"補因子は、酵素が働くために必要な「相棒」です。ビタミンB群やマグネシウム、鉄などが部品や運び手として関わり、足りないと回路のどこかが渋滞します。"},
+  power:{label:"発電所",
+    atp:["ATPは、発電所から家庭へ送られる「電気」のようなものです。",
+         "食べ物は燃料、ミトコンドリアは発電所。燃料を燃やして電気（ATP）を作ります。",
+         "電気を使うと電池切れ（ADP）になり、また発電所で充電されて戻ってきます。"],
+    mito:"ミトコンドリアは細胞の中の発電所です。燃料（アセチルCoA）を酸素で燃やし、タービンを回して電気（ATP）を量産します。",
+    etc:"複合体I・III・IVは、ダムの上流（膜間腔）へ水（H⁺）を汲み上げるポンプ。たまった水がATP合成酵素というタービンを通って流れ落ちると、電気（ATP）が生まれます。",
+    cofactor:"補因子は発電所の部品や潤滑油です。部品が欠けるとタービンのどこかが止まり、発電量が落ちます。"},
+  factory:{label:"工場",
+    atp:["ATPは、工場の中で使える「共通の作業コイン」です。",
+         "原材料（食べ物）を加工してコインを作り、各部署がコインと引き換えに仕事を進めます。",
+         "使われたコイン（ADP）は回収され、また加工ラインで新しいコインに作り直されます。"],
+    mito:"ミトコンドリアは、原材料を最終製品（ATP）に仕上げる本工場です。解糖系は細胞質での「下処理ライン」にあたります。",
+    etc:"NADHは電子という荷物を運ぶトラック。荷物を受け渡すたびにベルトコンベア（複合体）が動き、最後に組立機（ATP合成酵素）がATPを組み立てます。",
+    cofactor:"補因子は作業員の工具です。酵素という作業員がいても、工具がなければ加工は進みません。"},
+  wheel:{label:"水車",
+    atp:["ATPは、水車で挽いた「粉」のように、流れの力から作られる成果物です。",
+         "水の落差（H⁺の濃度差）が大きいほど、水車はよく回ってATPがたくさん作られます。",
+         "使われたATPはADPに戻り、また水車のところへ運ばれて作り直されます。"],
+    mito:"ミトコンドリアは、水をためて水車を回す「ため池と水車小屋」です。内膜のひだ（クリステ）は、水車をたくさん置くための棚のようなものです。",
+    etc:"複合体I・III・IVが水（H⁺）をため池（膜間腔）へ汲み上げ、ATP合成酵素という水車を通って流れ落ちる力でATPが作られます。酸素は、流れの最後を受け止める出口です。",
+    cofactor:"補因子は水車の歯車や軸受けの部品です。部品が傷むと水車の回りが悪くなり、粉（ATP）の量が減ります。"}
+};
+
+var MITO_PARTS = [
+  {id:"outer", name:"外膜", text:"一番外側の膜です。小さな分子は比較的通り抜けやすく、ミトコンドリアの形を保ちます。"},
+  {id:"ims", name:"膜間腔", text:"外膜と内膜の間のすき間です。複合体I・III・IVが汲み上げた水素イオン（H⁺）がここにたまり、濃度差（落差）ができます。シトクロムcもこの側を移動します。"},
+  {id:"inner", name:"内膜（クリステ）", text:"内側の膜で、ひだ状に折りたたまれています。このひだをクリステといい、表面積が広がることで複合体をたくさん置けます。電子伝達系とATP合成酵素はこの膜に埋まっています。"},
+  {id:"matrix", name:"マトリックス", text:"一番内側の空間です。PDHリンク反応とクエン酸回路はここで進み、NADHなどが作られます。ミトコンドリア独自のDNA（mtDNA）やリボソームもここにあります。"},
+  {id:"c1", name:"複合体I", text:"NADHから電子を受け取る入口です。電子をユビキノンQへ渡しながら、H⁺を4個（電子2個あたり）膜間腔へ汲み上げます。"},
+  {id:"c2", name:"複合体II", text:"クエン酸回路のステップを兼ねる入口です。コハク酸から電子をQへ渡しますが、H⁺は汲み上げません。"},
+  {id:"c3", name:"複合体III", text:"Qから電子を受け取り、シトクロムcへ渡します。QサイクルでH⁺を4個（電子2個あたり）膜間腔側へ放出します。"},
+  {id:"c4", name:"複合体IV", text:"電子の最終出口です。酸素と反応して水を作り、H⁺を2個（電子2個あたり）汲み上げます。呼吸で取り入れた酸素の大部分はここで使われます。"},
+  {id:"c5", name:"複合体V（ATP合成酵素）", text:"たまったH⁺が流れ戻る力で回転し、ADP＋リン酸からATPを作る水車のような酵素です。哺乳類では8個のH⁺で1回転し、3個のATPが作られます。"}
+];
+var CELL_PARTS = [
+  {id:"membrane", name:"細胞膜", text:"細胞の外側を包む膜です。グルコースや脂肪酸などの燃料は、輸送体を通って細胞の中へ入ります。"},
+  {id:"cytosol", name:"細胞質基質", text:"細胞の中を満たす液体部分です。解糖系はここで進み、グルコースがピルビン酸に分解されて、正味2 ATPと細胞質NADHが得られます。"},
+  {id:"nucleus", name:"核", text:"DNAが入っている司令塔です。ミトコンドリアの部品の多くは、核のDNAの設計図をもとに作られます。"},
+  {id:"mito", name:"ミトコンドリア", text:"ATPの大部分を作る場所です。PDHリンク反応とクエン酸回路は内側のマトリックス、電子伝達系とATP合成酵素は内膜で進みます。エネルギーをよく使う細胞ほど数が多い傾向があります。"}
+];
+var JOURNEY = [
+  {name:"ごはん・パンなどの食べ物", sub:"でんぷんなどが消化されて糖になる", yield:"出発"},
+  {name:"グルコース", sub:"血液で運ばれ、細胞の中へ入る", yield:"燃料"},
+  {name:"解糖系（細胞質基質）", sub:"グルコースをピルビン酸2分子に分解", yield:"正味ATP +2"},
+  {name:"PDHリンク反応（関門）", sub:"ピルビン酸をアセチルCoAに変える。B1などが関わる", yield:"NADH +2"},
+  {name:"クエン酸回路（マトリックス）", sub:"アセチルCoAを酸化し、電子を回収する（2周）", yield:"NADH +6 ほか"},
+  {name:"電子伝達系（内膜）", sub:"電子の流れでH⁺を汲み上げ、酸素が最後に受け取る", yield:"落差を作る"},
+  {name:"ATP合成酵素", sub:"H⁺が流れ戻る力で回転し、ATPを作る", yield:"合計 約30〜32"}
+];
+var NUMBERS = [
+  {value:"数百〜数千個", label:"1つの細胞の中の数", note:"肝細胞では1,000個前後とも。よく使う細胞ほど多い傾向"},
+  {value:"0個", label:"赤血球の中の数", note:"赤血球はミトコンドリアを持たず、解糖系でATPを作る"},
+  {value:"約0.5〜数μm", label:"大きさ", note:"細菌くらいの大きさ。形は細胞の中で伸び縮み・分裂する"},
+  {value:"16,569塩基対", label:"ミトコンドリアDNA", note:"37個の遺伝子を持つ独自のDNA。主に母親から受け継ぐ"},
+  {value:"毎秒約100回転", label:"ATP合成酵素の回転", note:"H⁺の流れで回る分子モーター。条件で速度は変わる"},
+  {value:"数十kg分／日", label:"1日に作るATPの量", note:"体重に近い量を作っては使い、リサイクルしている"},
+  {value:"約30〜32個", label:"グルコース1分子→ATP", note:"シャトル方式で30か32かが決まる（回路タブ参照）"},
+  {value:"ひだで拡大", label:"内膜の表面積", note:"クリステのひだで、複合体を置く場所を広げている"}
+];
+var GLOSSARY = [
+  {term:"ATP", text:"アデノシン三リン酸。体の中で使えるエネルギーの通貨。ADPに戻るときにエネルギーを渡します。"},
+  {term:"ADP", text:"ATPが仕事をしてエネルギーを渡した後の姿。リン酸（Pi）をくっつけるとATPに充電されます。"},
+  {term:"酵素", text:"化学反応を進めるタンパク質の作業員。決まった反応だけを、速く正確に進めます。"},
+  {term:"補因子", text:"酵素が働くために必要な相棒。ビタミンB群・マグネシウム・鉄などが部品や運び手になります。"},
+  {term:"基質", text:"酵素が加工する材料のこと。加工された後は生成物と呼ばれます。"},
+  {term:"NADH", text:"電子と水素を運ぶ運搬役。クエン酸回路などで作られ、複合体Iへ電子を届けます。ATP換算は約2.5個分。"},
+  {term:"FADH₂相当", text:"複合体IIやβ酸化からQへ渡される電子のまとまり。ATP換算は約1.5個分で、NADHより少し少なめです。"},
+  {term:"アセチルCoA", text:"糖・脂肪・ケトン体など、多くの燃料が合流する共通の形。クエン酸回路の入口の材料です。"},
+  {term:"プロトン（H⁺）", text:"水素イオン。膜間腔にためて濃度差（落差）を作ると、その流れでATP合成酵素が回ります。"},
+  {term:"酸化的リン酸化", text:"電子伝達系の落差を使ってATPを作る仕組み全体のこと。ATPの大部分はこれで作られます。"},
+  {term:"解糖系", text:"細胞質基質でグルコースをピルビン酸に分解する最初の工程。酸素がなくても回ります。"},
+  {term:"クリステ", text:"ミトコンドリア内膜のひだ。表面積を広げ、複合体をたくさん置けるようにしています。"},
+  {term:"マトリックス", text:"ミトコンドリアの一番内側の空間。PDHリンク反応とクエン酸回路の場所です。"},
+  {term:"乳酸", text:"解糖系が速く回るときにできる物質。老廃物ではなく、別の場所で燃料として再利用もされます。"},
+  {term:"活性酸素（ROS）", text:"電子伝達の途中で生じる反応性の高い酸素の仲間。少量は信号としても働き、増えすぎると負担になります。"}
+];
+var COURSE = [
+  {title:"ATPって何？", body:"体は、食べ物のエネルギーをそのまま使うのではなく、いったんATPという共通の通貨に替えてから使います。筋肉・体温・ものづくりなど、ほとんどの仕事はATPがADPに戻るときのエネルギーで進みます。", point:"ATP＝エネルギーの通貨。充電（合成）と放電（使用）を繰り返す。"},
+  {title:"細胞とミトコンドリア", body:"細胞の中では、解糖系が細胞質基質で、残りの工程がミトコンドリアで進みます。ミトコンドリアは外膜・内膜（クリステ）・マトリックスの構造を持ち、内膜に複合体I〜Vが並んでいます。", point:"下処理は細胞質、本工場はミトコンドリア。", tab:"guide"},
+  {title:"食べ物からATPまでの旅", body:"ごはんは消化されてグルコースになり、解糖系→PDHの関門→クエン酸回路→電子伝達系と進みます。脂肪やケトン体はアセチルCoAのところから合流します。", point:"燃料は違っても、アセチルCoAで合流する。"},
+  {title:"解糖系と関門PDH", body:"解糖系は速いけれど、正味2 ATPしか作れません。ピルビン酸がミトコンドリアへ入り、PDH複合体という関門を通ると、大量生産のラインに乗ります。この関門にはビタミンB1などが関わります。", point:"解糖系は速さ、ミトコンドリアは量。", tab:"circuit"},
+  {title:"クエン酸回路と電子伝達系", body:"クエン酸回路は燃料を酸化して電子をNADHなどに回収します。電子伝達系はその電子を酸素へ渡しながらH⁺を汲み上げ、落差でATP合成酵素を回します。グルコース1分子で合計約30〜32 ATPです。", point:"電子の流れ→H⁺の落差→回転→ATP。", tab:"circuit"},
+  {title:"補因子と詰まりを触ってみる", body:"酵素には補因子という相棒が必要です。回路タブで補因子スイッチを切にすると、どこが渋滞してATPがどれだけ減るか、メーターで確かめられます。体感だけで不足は判断できない点もあわせて覚えてください。", point:"部品が欠けると、回路のどこかが渋滞する。", tab:"circuit"}
+];
+
+var guideSel = {mito:"matrix", cell:"mito", term:"ATP"};
+
+function renderMetaphor(){
+  var m = METAPHORS[state.metaphor] || METAPHORS.plain;
+  Array.prototype.forEach.call($("metaphorToggle").querySelectorAll("button"), function(b){
+    b.classList.toggle("is-active", b.getAttribute("data-metaphor")===state.metaphor);
+  });
+  $("atpIntro").innerHTML = '<ol class="atp-lines">' + m.atp.map(function(line){
+    return '<li>'+esc(line)+'</li>';
+  }).join("") + '</ol>';
+  $("metaphorView").innerHTML =
+    '<div class="metaphor-rows">' +
+    '<div class="metaphor-row"><h3>ミトコンドリアの役割</h3><p>'+esc(m.mito)+'</p></div>' +
+    '<div class="metaphor-row"><h3>電子伝達系の仕組み</h3><p>'+esc(m.etc)+'</p></div>' +
+    '<div class="metaphor-row"><h3>補因子の意味</h3><p>'+esc(m.cofactor)+'</p></div>' +
+    '</div>' +
+    (state.metaphor!=="plain" ? '<p class="note-text" style="margin-top:8px">比喩はイメージをつかむための例えです。正確な数値や仕組みは「通常」表示と回路タブで確認できます。</p>' : '');
+}
+function renderCourse(){
+  var idx = Math.max(0, Math.min(COURSE.length-1, state.course.index||0));
+  state.course.index = idx;
+  var lesson = COURSE[idx];
+  $("courseScore").textContent = state.course.done ? "修了" : ("第"+(idx+1)+"回 / 全"+COURSE.length+"回");
+  var progress = COURSE.map(function(_,i){
+    var cls = (state.course.done || i < idx) ? "done" : (i===idx ? "current" : "");
+    return '<i class="'+cls+'"></i>';
+  }).join("");
+  $("courseView").innerHTML =
+    '<div class="quiz-progress course-progress">'+progress+'</div>' +
+    '<div class="quiz-qnum">第'+(idx+1)+'回</div>' +
+    '<p class="quiz-question">'+esc(lesson.title)+'</p>' +
+    '<p class="course-body">'+esc(lesson.body)+'</p>' +
+    '<div class="course-point"><span class="mono">覚える1行</span>'+esc(lesson.point)+'</div>' +
+    (lesson.tab ? '<button type="button" class="mini-btn mono course-jump" data-course-tab="'+lesson.tab+'">関連する画面を見る</button>' : '') +
+    '<div class="course-nav">' +
+      '<button type="button" class="mini-btn mono" id="coursePrev"'+(idx===0?" disabled":"")+'>前へ</button>' +
+      (idx < COURSE.length-1
+        ? '<button type="button" class="quiz-next course-next" id="courseNext">次へ</button>'
+        : '<button type="button" class="quiz-next course-next" id="courseFinish">'+(state.course.done?"修了済み（最初から読む）":"修了する")+'</button>') +
+    '</div>';
+  var prev = $("coursePrev"), next = $("courseNext"), fin = $("courseFinish");
+  if(prev) prev.addEventListener("click", function(){ state.course.index = idx-1; save(); renderCourse(); });
+  if(next) next.addEventListener("click", function(){ state.course.index = idx+1; save(); renderCourse(); });
+  if(fin) fin.addEventListener("click", function(){
+    if(state.course.done){ state.course.done = false; state.course.index = 0; }
+    else state.course.done = true;
+    save(); renderCourse();
+  });
+  Array.prototype.forEach.call($("courseView").querySelectorAll("[data-course-tab]"), function(btn){
+    btn.addEventListener("click", function(){ switchTab(btn.getAttribute("data-course-tab")); });
+  });
+}
+function mitoSvg(){
+  var sel = guideSel.mito;
+  function cls(id){ return "guide-part"+(sel===id?" is-selected":""); }
+  var complexes = [["c1","I",92],["c2","II",136],["c3","III",180],["c4","IV",224],["c5","V",268]];
+  var blocks = complexes.map(function(c){
+    return '<g class="'+cls(c[0])+'" data-mito-part="'+c[0]+'" tabindex="0" role="button" aria-label="複合体'+c[1]+'">' +
+      '<rect class="hit" x="'+(c[2]-21)+'" y="212" width="42" height="52" rx="6"/>' +
+      '<rect class="complex'+(c[0]==="c5"?" accent":"")+'" x="'+(c[2]-15)+'" y="222" width="30" height="24" rx="4"/>' +
+      '<text class="complex-label" x="'+c[2]+'" y="238" text-anchor="middle">'+c[1]+'</text></g>';
+  }).join("");
+  return '<svg viewBox="0 0 360 300" role="img" aria-label="ミトコンドリア断面図">' +
+    '<ellipse class="mito-outer" cx="180" cy="158" rx="166" ry="108"/>' +
+    '<g class="'+cls("outer")+'" data-mito-part="outer" tabindex="0" role="button" aria-label="外膜"><ellipse class="hit-ring" cx="180" cy="158" rx="166" ry="108"/></g>' +
+    '<ellipse class="mito-inner" cx="180" cy="158" rx="148" ry="90"/>' +
+    '<path class="cristae" d="M52 128 q18 -34 36 0 q18 34 36 0 q18 -34 36 0 q18 34 36 0 q18 -34 36 0 q18 34 36 0 q16 -30 32 -4"/>' +
+    '<path class="cristae" d="M70 196 q16 -26 32 0 q16 26 32 0 q16 -26 32 0 q16 26 32 0 q16 -26 32 0 q14 22 28 2"/>' +
+    '<g class="'+cls("inner")+'" data-mito-part="inner" tabindex="0" role="button" aria-label="内膜（クリステ）"><ellipse class="hit-ring" cx="180" cy="158" rx="148" ry="90"/></g>' +
+    '<g class="'+cls("ims")+'" data-mito-part="ims" tabindex="0" role="button" aria-label="膜間腔"><ellipse class="hit-ring" cx="180" cy="158" rx="157" ry="99"/></g>' +
+    '<g class="'+cls("matrix")+'" data-mito-part="matrix" tabindex="0" role="button" aria-label="マトリックス"><ellipse class="hit" cx="180" cy="158" rx="104" ry="52"/></g>' +
+    '<circle class="mtdna" cx="104" cy="158" r="13"/><text class="guide-label small" x="104" y="162" text-anchor="middle">mtDNA</text>' +
+    '<text class="guide-label" x="180" y="150" text-anchor="middle">マトリックス</text>' +
+    '<text class="guide-label small" x="180" y="168" text-anchor="middle">PDH・クエン酸回路</text>' +
+    '<text class="guide-label" x="40" y="34">外膜</text>' +
+    '<path class="leader" d="M52 40 L66 62"/>' +
+    '<text class="guide-label" x="286" y="34">膜間腔（H⁺）</text>' +
+    '<path class="leader" d="M300 40 L292 64"/>' +
+    '<text class="guide-label" x="262" y="104">内膜（クリステ）</text>' +
+    '<path class="leader" d="M292 108 L286 122"/>' +
+    '<text class="guide-label small" x="180" y="288" text-anchor="middle">複合体I〜V（内膜）／ V＝ATP合成酵素</text>' +
+    blocks +
+    '</svg>';
+}
+function cellSvg(){
+  var sel = guideSel.cell;
+  function cls(id){ return "guide-part"+(sel===id?" is-selected":""); }
+  function mito(x,y,r,rot){
+    return '<g transform="translate('+x+' '+y+') rotate('+rot+')">' +
+      '<ellipse class="cell-mito" cx="0" cy="0" rx="'+r+'" ry="'+(r*0.55)+'"/>' +
+      '<path class="cell-mito-wave" d="M'+(-r*0.7)+' 0 q'+(r*0.35)+' '+(-r*0.45)+' '+(r*0.7)+' 0 q'+(r*0.35)+' '+(r*0.45)+' '+(r*0.7)+' 0"/></g>';
+  }
+  return '<svg viewBox="0 0 360 300" role="img" aria-label="細胞の中の位置図">' +
+    '<ellipse class="cell-body" cx="180" cy="152" rx="166" ry="122"/>' +
+    '<g class="'+cls("cytosol")+'" data-cell-part="cytosol" tabindex="0" role="button" aria-label="細胞質基質"><ellipse class="hit" cx="180" cy="152" rx="158" ry="114"/></g>' +
+    '<g class="'+cls("membrane")+'" data-cell-part="membrane" tabindex="0" role="button" aria-label="細胞膜"><ellipse class="hit-ring" cx="180" cy="152" rx="166" ry="122"/></g>' +
+    '<g class="'+cls("nucleus")+'" data-cell-part="nucleus" tabindex="0" role="button" aria-label="核">' +
+      '<circle class="hit" cx="138" cy="140" r="56"/><circle class="cell-nucleus" cx="138" cy="140" r="48"/>' +
+      '<circle class="cell-nucleolus" cx="138" cy="140" r="15"/>' +
+      '<text class="guide-label" x="138" y="196" text-anchor="middle">核</text></g>' +
+    '<g class="'+cls("mito")+'" data-cell-part="mito" tabindex="0" role="button" aria-label="ミトコンドリア">' +
+      mito(262,96,34,-18) + mito(282,176,30,24) + mito(96,232,28,10) + mito(216,238,26,-8) +
+      '<text class="guide-label" x="262" y="62" text-anchor="middle">ミトコンドリア</text></g>' +
+    '<text class="guide-label" x="36" y="36">細胞膜</text>' +
+    '<path class="leader" d="M52 42 L66 58"/>' +
+    '<text class="guide-label" x="180" y="292" text-anchor="middle">細胞質基質（解糖系の場所）</text>' +
+    '</svg>';
+}
+function partDetail(el, part){
+  el.innerHTML = '<div class="part-name">'+esc(part.name)+'</div><p>'+esc(part.text)+'</p>';
+}
+function renderGuideParts(){
+  $("mitoDiagram").innerHTML = mitoSvg();
+  $("cellDiagram").innerHTML = cellSvg();
+  $("mitoChips").innerHTML = MITO_PARTS.map(function(p){
+    return '<button type="button" class="cf-nav-chip'+(guideSel.mito===p.id?" is-active":"")+'" data-mito-chip="'+p.id+'">'+esc(p.name)+'</button>';
+  }).join("");
+  $("cellChips").innerHTML = CELL_PARTS.map(function(p){
+    return '<button type="button" class="cf-nav-chip'+(guideSel.cell===p.id?" is-active":"")+'" data-cell-chip="'+p.id+'">'+esc(p.name)+'</button>';
+  }).join("");
+  partDetail($("mitoPartDetail"), MITO_PARTS.filter(function(p){return p.id===guideSel.mito;})[0]);
+  partDetail($("cellPartDetail"), CELL_PARTS.filter(function(p){return p.id===guideSel.cell;})[0]);
+  function bind(attr, key){
+    Array.prototype.forEach.call(document.querySelectorAll("["+attr+"]"), function(el){
+      function pick(){ guideSel[key] = el.getAttribute(attr); renderGuideParts(); }
+      el.addEventListener("click", pick);
+      el.addEventListener("keydown", function(e){
+        if(e.key==="Enter" || e.key===" "){ e.preventDefault(); pick(); }
+      });
+    });
+  }
+  bind("data-mito-part","mito"); bind("data-mito-chip","mito");
+  bind("data-cell-part","cell"); bind("data-cell-chip","cell");
+}
+function renderJourney(){
+  $("journeyView").innerHTML = '<div class="route">' + JOURNEY.map(function(s,i){
+    var arrow = i<JOURNEY.length-1 ? '<div class="route-arrow'+(i===3?" hot":"")+'">↓</div>' : '';
+    return '<div class="route-box"><div><div class="rb-name">'+esc(s.name)+'</div>' +
+      '<div class="rb-sub">'+esc(s.sub)+'</div></div>' +
+      '<div class="rb-yield">'+esc(s.yield)+'</div></div>' + arrow;
+  }).join("") + '</div>' +
+  '<p class="note-text">脂肪酸やケトン体はアセチルCoAのところから合流し、解糖系とPDHの関門を通りません（経路タブ参照）。</p>';
+}
+function renderNumbers(){
+  $("numbersView").innerHTML = '<div class="stat-grid">' + NUMBERS.map(function(n){
+    return '<div class="stat-card"><div class="stat-value mono">'+esc(n.value)+'</div>' +
+      '<div class="stat-label">'+esc(n.label)+'</div>' +
+      '<div class="stat-note">'+esc(n.note)+'</div></div>';
+  }).join("") + '</div>';
+}
+function renderGlossary(){
+  $("glossaryChips").innerHTML = GLOSSARY.map(function(g){
+    return '<button type="button" class="cf-nav-chip'+(guideSel.term===g.term?" is-active":"")+'" data-term="'+esc(g.term)+'">'+esc(g.term)+'</button>';
+  }).join("");
+  var g = GLOSSARY.filter(function(x){return x.term===guideSel.term;})[0] || GLOSSARY[0];
+  partDetail($("glossaryDetail"), {name:g.term, text:g.text});
+  Array.prototype.forEach.call($("glossaryChips").querySelectorAll("[data-term]"), function(btn){
+    btn.addEventListener("click", function(){ guideSel.term = btn.getAttribute("data-term"); renderGlossary(); });
+  });
+}
+function renderGuide(){
+  renderMetaphor(); renderCourse(); renderGuideParts();
+  renderJourney(); renderNumbers(); renderGlossary();
+}
+
 /* ---------- Tabs ---------- */
 var tabScroll = {};
 function switchTab(tab){
   tabScroll[state.tab] = window.scrollY || 0;
   state.tab = tab;
-  ["circuit","cofactors","pathways","lab"].forEach(function(t){
+  ["guide","circuit","cofactors","pathways","lab"].forEach(function(t){
     $("panel-"+t).hidden = t !== tab;
   });
   Array.prototype.forEach.call(document.querySelectorAll(".tab-btn"), function(b){
@@ -828,6 +1094,11 @@ $("quizReset").addEventListener("click", function(){
   state.quiz = {index:0, answers:[], finished:false, best:null, plays:0};
   save(); renderQuiz();
 });
+$("metaphorToggle").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-metaphor]");
+  if(!btn) return;
+  state.metaphor = btn.getAttribute("data-metaphor"); save(); renderMetaphor();
+});
 $("animToggle").addEventListener("click", function(){
   state.anim = !state.anim; save(); applyAnim();
 });
@@ -854,6 +1125,7 @@ renderFuel();
 renderPresets();
 renderPathwaySliders();
 renderQuiz();
+renderGuide();
 applyAnim();
 switchTab("circuit");
 

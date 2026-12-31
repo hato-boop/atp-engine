@@ -466,3 +466,64 @@ input[type="range"]::-moz-range-thumb{width:26px;height:26px}
 .cf-sec h3,.detail-cell h3,.detail-feeling h3,.model-cell h3{font-size:10.5px;letter-spacing:.06em}
 .slider-label,.quiz-qnum,.quiz-explain .verdict,.step-list-head,.sheet-close{letter-spacing:.06em}
 .preset-btn .pr-name{margin-top:0}
+
+/* v7: guide tab */
+.tab-bar{grid-template-columns:repeat(5,1fr)}
+.tab-btn .tab-name{font-size:12.5px}
+.metaphor-seg button{min-width:0;padding:8px 10px;font-size:12.5px}
+.atp-lines{margin:4px 0 0;padding-left:22px}
+.atp-lines li{font-size:15px;line-height:1.65;margin:6px 0}
+.atp-lines li::marker{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--accent)}
+.metaphor-rows{margin-top:12px;border-top:1px solid var(--line)}
+.metaphor-row{padding:10px 0;border-bottom:1px solid var(--line)}
+.metaphor-row h3{margin:0 0 4px;font-size:11px;letter-spacing:.1em;color:var(--muted)}
+.metaphor-row p{margin:0;font-size:14px;line-height:1.65}
+.course-progress i.current{background:var(--accent);border-color:var(--accent)}
+.course-body{font-size:15px;line-height:1.7;margin:0 0 12px}
+.course-point{border-left:3px solid var(--accent);padding:2px 0 2px 12px;font-size:14.5px;font-weight:700;line-height:1.6;margin-bottom:12px}
+.course-point span{display:block;font-size:10px;letter-spacing:.14em;color:var(--muted);font-weight:400;margin-bottom:2px}
+.course-jump{margin-bottom:12px}
+.course-nav{display:flex;gap:8px;align-items:stretch}
+.course-nav .mini-btn{min-height:52px}
+.course-nav .mini-btn:disabled{opacity:.35}
+.course-next{flex:1;margin-top:0}
+.guide-chips{margin-top:10px}
+.cf-nav-chip.is-active{background:var(--ink);color:#fff}
+.part-detail{margin-top:12px;border:1px solid var(--line);background:var(--bg);border-radius:5px;padding:12px}
+.part-detail .part-name{font-size:15.5px;font-weight:800;margin-bottom:4px}
+.part-detail p{margin:0;font-size:14px;line-height:1.65}
+.guide-label{font-size:12px;font-weight:700;fill:var(--ink);pointer-events:none}
+.guide-label.small{font-size:10.5px;font-weight:400;fill:#3A3A36}
+.leader{stroke:#9A9A90;stroke-width:1.2}
+.mito-outer{fill:var(--card2);stroke:var(--ink);stroke-width:2}
+.mito-inner{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.cristae{fill:none;stroke:#B9B9AC;stroke-width:5;stroke-linecap:round;opacity:.55;pointer-events:none}
+.mtdna{fill:var(--card);stroke:var(--accent);stroke-width:1.6;pointer-events:none}
+.complex{fill:var(--card);stroke:var(--ink);stroke-width:1.6;pointer-events:none}
+.complex.accent{fill:#FFF1E8;stroke:var(--accent);stroke-width:2.2}
+.complex-label{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;fill:var(--ink);pointer-events:none}
+.cell-body{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.cell-nucleus{fill:var(--card2);stroke:var(--ink);stroke-width:1.6;pointer-events:none}
+.cell-nucleolus{fill:var(--card);stroke:var(--ink);stroke-width:1.2;pointer-events:none}
+.cell-mito{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.cell-mito-wave{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+.guide-part{cursor:pointer}
+.guide-part .hit{fill:transparent;stroke:none}
+.guide-part .hit-ring{fill:none;stroke:transparent;stroke-width:16}
+.guide-part.is-selected .hit{fill:rgba(255,85,0,.07);stroke:var(--accent);stroke-width:1.6;stroke-dasharray:5 4}
+.guide-part.is-selected .hit-ring{stroke:var(--accent);stroke-width:2.4}
+.guide-part.is-selected .complex{stroke:var(--accent);stroke-width:2.6;fill:#FFF1E8}
+.guide-part.is-selected .cell-mito{stroke:var(--accent);stroke-width:2.4;fill:#FFF1E8}
+.guide-part.is-selected .cell-nucleus{stroke:var(--accent);stroke-width:2.4}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat-card{border:1px solid var(--line);border-radius:5px;background:var(--bg);padding:11px 12px}
+.stat-value{font-size:18px;font-weight:700;line-height:1.25}
+.stat-label{font-size:12.5px;font-weight:700;margin-top:3px}
+.stat-note{font-size:11.5px;color:#54544C;line-height:1.5;margin-top:3px}
+@media (min-width:700px){
+  .stat-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-width:360px){
+  .metaphor-seg button{padding:8px 7px;font-size:11.5px}
+  .tab-btn .tab-name{font-size:11.5px}
+}

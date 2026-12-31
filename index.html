@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ATP ENGINE — ミトコンドリア代謝シミュレーター</title>
-<meta name="description" content="解糖系・PDHリンク反応・クエン酸回路・電子伝達系を、補因子スイッチでインタラクティブに学べるオフラインPWA。">
+<meta name="description" content="ミトコンドリアの図と初心者向け説明、解糖系・PDHリンク反応・クエン酸回路・電子伝達系を補因子スイッチで学べるオフラインPWA。">
 <meta name="theme-color" content="#F4F4F0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -26,7 +26,7 @@
       <p class="header-sub">ミトコンドリア／細胞のエネルギー代謝</p>
     </div>
     <button type="button" class="mini-btn mono anim-toggle" id="animToggle" aria-pressed="true">動き：入</button>
-    <div class="header-ver mono">v6.0</div>
+    <div class="header-ver mono">v7.0</div>
   </div>
   <section class="meter" aria-label="出力メーター">
     <div class="meter-main">
@@ -57,6 +57,65 @@
 </header>
 
 <main id="main">
+  <section class="tab-panel" id="panel-guide" aria-label="入門" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2 class="mono">ATPって何？</h2>
+        <div class="segmented metaphor-seg" id="metaphorToggle" role="group" aria-label="比喩モード切替">
+          <button type="button" data-metaphor="plain">通常</button>
+          <button type="button" data-metaphor="power">発電所</button>
+          <button type="button" data-metaphor="factory">工場</button>
+          <button type="button" data-metaphor="wheel">水車</button>
+        </div>
+      </div>
+      <div id="atpIntro"></div>
+      <div id="metaphorView"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="mono">初心者コース</h2>
+        <span class="mono quiz-score" id="courseScore"></span>
+      </div>
+      <p class="card-note">5分で順番に読める入門レッスン（全6回）。進み具合はこの端末に保存されます。</p>
+      <div id="courseView"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="mono card-title">ミトコンドリア断面図</h2>
+      <p class="card-note">図の部分、または下のチップをタップすると説明が出ます。複合体I〜Vは内膜に並んでいます。</p>
+      <div class="diagram-wrap" id="mitoDiagram"></div>
+      <div class="cf-nav guide-chips" id="mitoChips" aria-label="ミトコンドリアの部分"></div>
+      <div class="part-detail" id="mitoPartDetail" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="mono card-title">細胞の中の位置図</h2>
+      <p class="card-note">解糖系は細胞質基質、PDH・クエン酸回路・電子伝達系はミトコンドリアの中で進みます。</p>
+      <div class="diagram-wrap" id="cellDiagram"></div>
+      <div class="cf-nav guide-chips" id="cellChips" aria-label="細胞の部分"></div>
+      <div class="part-detail" id="cellPartDetail" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="mono card-title">食べ物からATPまでの旅</h2>
+      <div id="journeyView"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="mono card-title">数字で見るミトコンドリア</h2>
+      <div id="numbersView"></div>
+      <p class="note-text" style="margin-top:10px">数値は細胞の種類や状態で大きく変わる目安です。ATPの量は作っては使う回転の合計で、体にその量がたまっているわけではありません。</p>
+    </div>
+
+    <div class="card">
+      <h2 class="mono card-title">用語ミニ辞典</h2>
+      <p class="card-note">言葉をタップすると、やさしい説明が出ます。</p>
+      <div class="cf-nav guide-chips" id="glossaryChips" aria-label="用語一覧"></div>
+      <div class="part-detail" id="glossaryDetail" aria-live="polite"></div>
+    </div>
+  </section>
+
   <section class="tab-panel" id="panel-circuit" aria-label="回路">
     <div class="card">
       <div class="card-head">
@@ -174,6 +233,7 @@
 </aside>
 
 <nav class="tab-bar" aria-label="メインナビゲーション">
+  <button type="button" class="tab-btn" data-tab="guide"><span class="tab-icon mono">00</span><span class="tab-name mono">入門</span></button>
   <button type="button" class="tab-btn is-active" data-tab="circuit"><span class="tab-icon mono">01</span><span class="tab-name mono">回路</span></button>
   <button type="button" class="tab-btn" data-tab="cofactors"><span class="tab-icon mono">02</span><span class="tab-name mono">補因子</span></button>
   <button type="button" class="tab-btn" data-tab="pathways"><span class="tab-icon mono">03</span><span class="tab-name mono">経路</span></button>
