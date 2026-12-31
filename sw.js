@@ -1,5 +1,5 @@
 /* ATP ENGINE service worker */
-var CACHE = "atp-engine-v4";
+var CACHE = "atp-engine-v5";
 var ASSETS = [
   "./",
   "./index.html",

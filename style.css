@@ -457,3 +457,12 @@ input[type="range"]::-moz-range-thumb{width:26px;height:26px}
   .segmented button{min-width:56px;padding:8px 8px}
   .step-row .sr-energy{display:none}
 }
+
+/* v5: Japanese labels */
+.header-sub{font-family:inherit;font-size:10px;letter-spacing:.04em}
+.card-head h2,.card-title{letter-spacing:.06em}
+.meter-label{font-size:10.5px;letter-spacing:.06em}
+.mini-btn{letter-spacing:.04em}
+.cf-sec h3,.detail-cell h3,.detail-feeling h3,.model-cell h3{font-size:10.5px;letter-spacing:.06em}
+.slider-label,.quiz-qnum,.quiz-explain .verdict,.step-list-head,.sheet-close{letter-spacing:.06em}
+.preset-btn .pr-name{margin-top:0}

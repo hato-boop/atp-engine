@@ -3,7 +3,7 @@
    P/O approx. 2.5 ATP/NADH and 1.5 ATP per FADH2-equivalent electron pair.
    Values are learning-model approximations, not measurements. */
 window.ATP_DATA = {
-  meta:{revision:"2026-12-30", version:4, atpBasis:"グルコース1分子・リンゴ酸-アスパラギン酸シャトル前提で最大約32 ATP"},
+  meta:{revision:"2026-12-30", version:5, atpBasis:"グルコース1分子・リンゴ酸-アスパラギン酸シャトル前提で最大約32 ATP"},
   cofactors: [
     {id:"Mg", symbol:"Mg", name:"マグネシウム", kind:"ミネラル", toggle:true,
      role:"細胞内のATPの多くはMg²⁺と結合したMg-ATPとして使われる。解糖系のキナーゼ類、PDHの脱リン酸化調節、ATP合成酵素などで働く。",
@@ -47,10 +47,10 @@ window.ATP_DATA = {
      signs:"息苦しさの原因は多様であり、本アプリでは診断しない（学習用の目安）。"}
   ],
   phases: [
-    {id:"glycolysis", num:"01", name:"解糖系", en:"GLYCOLYSIS", place:"細胞質基質", summary:"細胞質でグルコースをピルビン酸2分子へ。基質レベルのリン酸化でATPを作り、NAD⁺再生が続く限り酸素なしでも回る。", yieldText:"グルコース1分子：正味 ATP +2 ／ 細胞質NADH +2"},
-    {id:"pdh", num:"02", name:"PDHリンク反応", en:"PDH LINK", place:"ミトコンドリア・マトリックス", summary:"ミトコンドリアへ運ばれたピルビン酸を、不可逆的にアセチルCoAへ変換する関所。リン酸化で調節される。", yieldText:"グルコース1分子（ピルビン酸2分子）：NADH +2 ／ CO₂ +2"},
-    {id:"tca", num:"03", name:"クエン酸回路", en:"CITRIC ACID CYCLE", place:"ミトコンドリア・マトリックス", summary:"アセチル基を酸化し、NADHとFADH₂相当の電子を回収する円環。オキサロ酢酸は再生され、中間体が抜ける場合は補充反応も必要。", yieldText:"1周：GTP/ATP +1 ／ NADH +3 ／ FADH₂相当 +1 ／ CO₂ +2（グルコースでは2周）"},
-    {id:"etc", num:"04", name:"電子伝達系", en:"ELECTRON TRANSPORT", place:"ミトコンドリア内膜", summary:"電子伝達でプロトン駆動力を作り、ATP合成酵素が酸化的リン酸化でATPを作る。複合体V自体は電子伝達複合体ではない。", yieldText:"酸化的リン酸化 約26〜28 ATP ／ 合計 約30〜32 ATP"}
+    {id:"glycolysis", num:"01", name:"解糖系", place:"細胞質基質", summary:"細胞質でグルコースをピルビン酸2分子へ。基質レベルのリン酸化でATPを作り、NAD⁺再生が続く限り酸素なしでも回る。", yieldText:"グルコース1分子：正味 ATP +2 ／ 細胞質NADH +2"},
+    {id:"pdh", num:"02", name:"PDHリンク反応", place:"ミトコンドリア・マトリックス", summary:"ミトコンドリアへ運ばれたピルビン酸を、不可逆的にアセチルCoAへ変換する関所。リン酸化で調節される。", yieldText:"グルコース1分子（ピルビン酸2分子）：NADH +2 ／ CO₂ +2"},
+    {id:"tca", num:"03", name:"クエン酸回路", place:"ミトコンドリア・マトリックス", summary:"アセチル基を酸化し、NADHとFADH₂相当の電子を回収する円環。オキサロ酢酸は再生され、中間体が抜ける場合は補充反応も必要。", yieldText:"1周：GTP/ATP +1 ／ NADH +3 ／ FADH₂相当 +1 ／ CO₂ +2（グルコースでは2周）"},
+    {id:"etc", num:"04", name:"電子伝達系", place:"ミトコンドリア内膜", summary:"電子伝達でプロトン駆動力を作り、ATP合成酵素が酸化的リン酸化でATPを作る。複合体V自体は電子伝達複合体ではない。", yieldText:"酸化的リン酸化 約26〜28 ATP ／ 合計 約30〜32 ATP"}
   ],
   steps: [
     /* 解糖系 */
@@ -85,30 +85,30 @@ window.ATP_DATA = {
     {id:"e7", phase:"etc", num:7, label:"複合体V", substrate:"ADP + Pi + H⁺流入", product:"ATP", enzyme:"ATP合成酵素（複合体V）", cofactors:["Mg"], energy:"哺乳類：8H⁺/回転→3ATP", feeling:"プロトン駆動力でc8リングが回る。合成自体は約2.7H⁺/ATPで、ATP/ADP交換とPi輸送を含めると約3.7〜4H⁺/ATPとしてP/O比に反映される。"}
   ],
   presets: [
-    {id:"rest", name:"安静時", en:"REST", mix:35, load:15, fuel:"糖質＋脂質（混合）", bars:{glycolysis:30,pdh:35,tca:40,etc:40}, lactate:"低", note:"需要が低く、組織ごとに糖・脂質・アミノ酸の寄与が異なる。バーは全身を一つの細胞に見立てた学習用モデル。"},
-    {id:"jog", name:"5kmジョギング", en:"JOG 5KM", mix:65, load:55, fuel:"脂質寄り（有酸素）", bars:{glycolysis:55,pdh:70,tca:85,etc:85}, lactate:"低〜中", note:"中強度では酸化的リン酸化が主役。糖と脂質の比率は強度・時間・食事・トレーニング状態で変わり、乳酸は生成と再利用が同時に進む。"},
-    {id:"sprint", name:"高強度スプリント", en:"SPRINT", mix:10, load:95, fuel:"糖質（解糖系優位）", bars:{glycolysis:100,pdh:45,tca:40,etc:40}, lactate:"高", note:"最初の数秒はホスホクレアチンがATPを補い、続いて解糖系の寄与が高まる。乳酸生成はNAD⁺を再生し、乳酸自体も他組織で燃料として再利用される。"},
-    {id:"fast", name:"18時間断食", en:"FAST 18H", mix:90, load:20, fuel:"脂質・ケトン体優位", bars:{glycolysis:15,pdh:20,tca:75,etc:75}, lactate:"低", note:"肝臓では脂肪酸β酸化とケトン体生成が高まり、肝外組織がケトン体を使う。18時間での程度やグリコーゲン・糖新生の寄与は個人差が大きい。"}
+    {id:"rest", name:"安静時", mix:35, load:15, fuel:"糖質＋脂質（混合）", bars:{glycolysis:30,pdh:35,tca:40,etc:40}, lactate:"低", note:"需要が低く、組織ごとに糖・脂質・アミノ酸の寄与が異なる。バーは全身を一つの細胞に見立てた学習用モデル。"},
+    {id:"jog", name:"5kmジョギング", mix:65, load:55, fuel:"脂質寄り（有酸素）", bars:{glycolysis:55,pdh:70,tca:85,etc:85}, lactate:"低〜中", note:"中強度では酸化的リン酸化が主役。糖と脂質の比率は強度・時間・食事・トレーニング状態で変わり、乳酸は生成と再利用が同時に進む。"},
+    {id:"sprint", name:"高強度スプリント", mix:10, load:95, fuel:"糖質（解糖系優位）", bars:{glycolysis:100,pdh:45,tca:40,etc:40}, lactate:"高", note:"最初の数秒はホスホクレアチンがATPを補い、続いて解糖系の寄与が高まる。乳酸生成はNAD⁺を再生し、乳酸自体も他組織で燃料として再利用される。"},
+    {id:"fast", name:"18時間断食", mix:90, load:20, fuel:"脂質・ケトン体優位", bars:{glycolysis:15,pdh:20,tca:75,etc:75}, lactate:"低", note:"肝臓では脂肪酸β酸化とケトン体生成が高まり、肝外組織がケトン体を使う。18時間での程度やグリコーゲン・糖新生の寄与は個人差が大きい。"}
   ],
   symptoms: [
-    {id:"postmeal", title:"食後の強い眠気・だるさ", en:"POST-MEAL SLUMP",
+    {id:"postmeal", title:"食後の強い眠気・だるさ",
      mechanism:"食後の眠気は、食事量・時刻・睡眠・自律神経・血糖変動など多くの要因で起こります。ここでは一例として、解糖系に対してPDH以降の処理が相対的に追いつかない状態をモデル化します。",
      cofactors:["B1","Mg","aLA"], reproduceOff:["B1","Mg","aLA"], phase:"pdh", stepId:"p1",
      aux:"PDH複合体にはB1・B2・B3・B5・タンパク質結合リポアミドが関わり、Mg²⁺は調節などに関与します。症状から補因子不足を逆算するものではありません。"},
-    {id:"late-exercise", title:"運動後半の急なバテ・脚が重い", en:"LATE-EXERCISE FATIGUE",
+    {id:"late-exercise", title:"運動後半の急なバテ・脚が重い",
      mechanism:"運動後半の疲労は、グリコーゲン量・体温・水分電解質・神経系など多因子です。ここでは一例として、電子伝達系の出力低下でATP供給が需要に追いつかない状態をモデル化します。",
      cofactors:["Fe","CoQ10","B2"], reproduceOff:["Fe","CoQ10","B2"], phase:"etc", stepId:"e3",
      aux:"Feは複合体I〜IVとシトクロムcの部品、CoQ10はQプールのキャリア、B2は複合体I・IIなどのフラビン補因子です。症状から不足を逆算するものではありません。"},
-    {id:"cold-morning", title:"朝からエンジンがかからない・冷えやすい", en:"SLOW START / COLD",
+    {id:"cold-morning", title:"朝からエンジンがかからない・冷えやすい",
      mechanism:"朝の立ち上がりや冷え感は、睡眠・概日リズム・甲状腺・自律神経・筋量・環境温度など多因子です。ここでは一例として、クエン酸回路と電子伝達系の回転が低い状態をモデル化します。熱はATP利用や脱共役でも生じます。",
      cofactors:["Fe","Mg","B1","B2","B3","B5"], reproduceOff:["Fe","Mg","B2","B3"], phase:"tca", stepId:"t4",
-     aux:"B群は脱水素・脱炭酸ステップに広く関与します。再現では代表としてB2・B3をOFFにしますが、症状から不足を逆算するものではありません。"},
-    {id:"fasting-dizzy", title:"空腹時や糖質控えめ時のフラつき", en:"FASTING LIGHTHEADEDNESS",
+     aux:"B群は脱水素・脱炭酸ステップに広く関与します。再現では代表としてB2・B3を切にしますが、症状から不足を逆算するものではありません。"},
+    {id:"fasting-dizzy", title:"空腹時や糖質控えめ時のフラつき",
      mechanism:"空腹時のフラつきは、血糖調節・血圧・水分電解質・睡眠など多因子です。ここでは一例として、糖から脂肪酸β酸化・ケトン体利用への切り替えが遅い状態をモデル化します。",
      cofactors:["B2"], reproduceOff:["B2"], phase:"etc", stepId:"e2",
      aux:"補助解説：カルニチンは長鎖脂肪酸のミトコンドリア内膜輸送に関わります。β酸化のFAD側電子はアシルCoAデヒドロゲナーゼ→ETF→ETF-ユビキノン酸化還元酵素→Qプールへ入り、複合体IIを通りません。"},
-    {id:"oxidative", title:"疲労が抜けにくい・酸化ストレス感", en:"OXIDATIVE STRESS FEELING",
-     mechanism:"ROSは複合体I・IIIなどから生じ、通常はシグナルとしても働き、抗酸化系で処理されます。電子伝達が滞る条件では生成が増える場合がありますが、「酸化ストレス感」だけで状態は判断できません。",
+    {id:"oxidative", title:"疲労が抜けにくい・酸化ストレス感",
+     mechanism:"活性酸素は複合体I・IIIなどから生じ、通常はシグナルとしても働き、抗酸化系で処理されます。電子伝達が滞る条件では生成が増える場合がありますが、「酸化ストレス感」だけで状態は判断できません。",
      cofactors:["CoQ10","aLA"], reproduceOff:["CoQ10","aLA"], phase:"etc", stepId:"e3",
      aux:"補助解説：セレンは一部のグルタチオンペルオキシダーゼなどセレノタンパク質の構成要素です（本アプリのスイッチ対象外）。摂取の要否は判断しません。"}
   ],

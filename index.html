@@ -23,33 +23,33 @@
     </div>
     <div class="header-text">
       <h1>ATP ENGINE</h1>
-      <p class="header-sub">MITOCHONDRIA / CELLULAR ENERGY METABOLISM</p>
+      <p class="header-sub">ミトコンドリア／細胞のエネルギー代謝</p>
     </div>
-    <button type="button" class="mini-btn mono anim-toggle" id="animToggle" aria-pressed="true">ANIM: ON</button>
-    <div class="header-ver mono">v4.0</div>
+    <button type="button" class="mini-btn mono anim-toggle" id="animToggle" aria-pressed="true">動き：入</button>
+    <div class="header-ver mono">v5.0</div>
   </div>
   <section class="meter" aria-label="出力メーター">
     <div class="meter-main">
       <div class="meter-atp">
-        <span class="meter-label mono">ATP OUTPUT / 産生量</span>
-        <span class="meter-value mono"><span id="meterAtp">32</span><span class="meter-unit"> / GLUCOSE</span></span>
+        <span class="meter-label mono">ATP産生量</span>
+        <span class="meter-value mono"><span id="meterAtp">32</span><span class="meter-unit">／グルコース1分子</span></span>
       </div>
       <div class="meter-eff">
-        <span class="meter-label mono">EFFICIENCY / 効率</span>
+        <span class="meter-label mono">産生効率</span>
         <span class="meter-eff-value mono" id="meterEff">100%</span>
       </div>
     </div>
     <div class="segment-bar" id="segmentBar" aria-hidden="true"></div>
     <div class="meter-risks">
       <div class="risk">
-        <span class="mono risk-label">乳酸 LACTATE</span>
+        <span class="mono risk-label">乳酸のたまりやすさ</span>
         <span class="risk-track"><span class="risk-fill" id="lactateFill"></span></span>
-        <span class="mono risk-value" id="lactateValue">LOW</span>
+        <span class="mono risk-value" id="lactateValue">低</span>
       </div>
       <div class="risk">
-        <span class="mono risk-label">活性酸素 ROS</span>
+        <span class="mono risk-label">活性酸素の出やすさ</span>
         <span class="risk-track"><span class="risk-fill" id="rosFill"></span></span>
-        <span class="mono risk-value" id="rosValue">LOW</span>
+        <span class="mono risk-value" id="rosValue">低</span>
       </div>
     </div>
     <p class="meter-status" id="meterStatus" aria-live="polite"></p>
@@ -57,56 +57,56 @@
 </header>
 
 <main id="main">
-  <section class="tab-panel" id="panel-circuit" aria-label="Circuit">
+  <section class="tab-panel" id="panel-circuit" aria-label="回路">
     <div class="card">
       <div class="card-head">
-        <h2 class="mono">RESOLUTION</h2>
+        <h2 class="mono">表示の詳しさ</h2>
         <div class="segmented" id="resolutionToggle" role="group" aria-label="解像度切替">
           <button type="button" data-res="simple">簡易<span>体感</span></button>
           <button type="button" data-res="standard">標準<span>栄養</span></button>
           <button type="button" data-res="detail">詳細<span>酵素名</span></button>
         </div>
       </div>
-      <div class="phase-tabs" id="phaseTabs" role="tablist" aria-label="フェーズ切替"></div>
+      <div class="phase-tabs" id="phaseTabs" role="tablist" aria-label="段階の切替"></div>
       <div class="phase-info" id="phaseInfo"></div>
       <div class="diagram-wrap" id="diagramWrap"></div>
-      <p class="diagram-hint mono">図のノード、または下のリストをタップで詳細 ／ オレンジ＝ボトルネック</p>
+      <p class="diagram-hint mono">図の項目、または下の一覧をタップで詳細 ／ オレンジ＝ボトルネック</p>
       <div class="step-list" id="stepList" aria-label="ステップ一覧"></div>
     </div>
 
     <div class="card">
       <div class="card-head">
-        <h2 class="mono">COFACTOR MATRIX</h2>
-        <button type="button" class="mini-btn mono" id="cofactorAllOn">ALL ON</button>
+        <h2 class="mono">補因子スイッチ</h2>
+        <button type="button" class="mini-btn mono" id="cofactorAllOn">すべて入</button>
       </div>
-      <p class="card-note">スイッチをOFFにすると、その補因子を必要とするステップが渋滞し、出力メーターとリスク表示が連動します。</p>
+      <p class="card-note">スイッチを切にすると、その補因子を必要とするステップが渋滞し、出力メーターとリスク表示が連動します。</p>
       <div class="cofactor-grid" id="cofactorGrid"></div>
     </div>
 
     <div class="card">
-      <h2 class="mono card-title">YIELD NOTE</h2>
+      <h2 class="mono card-title">収量の注記</h2>
       <p class="note-text">2026年12月30日時点の標準的な生化学に基づく収支です。グルコース1分子で基質レベルのリン酸化は4 ATP、酸化的リン酸化は約26〜28 ATP、合計は約30〜32 ATP。P/O比はNADH＝約2.5、FADH₂相当＝約1.5として計算し、30か32かは細胞質NADHのシャトル（グリセロールリン酸／リンゴ酸-アスパラギン酸）で決まります。本アプリの上限32は後者の前提です。電子2個あたりのH⁺汲み上げは複合体I＝4、III＝4、IV＝2（II＝0）で、NADH経路は計10、FADH₂相当経路は計6。哺乳類ATP合成酵素は8H⁺で1回転して3 ATPを作り、輸送費を含めると約3.7〜4H⁺/ATPです。旧基準（NADH＝3、FADH₂＝2）では36〜38 ATPとされていました。実際の収量はプロトン漏れ・脱共役・輸送・組織条件で変わるため、本アプリは学習用の概算モデルです。</p>
     </div>
   </section>
 
-  <section class="tab-panel" id="panel-cofactors" aria-label="Cofactors" hidden>
+  <section class="tab-panel" id="panel-cofactors" aria-label="補因子" hidden>
     <div class="card">
-      <h2 class="mono card-title">COFACTOR MASTER</h2>
-      <p class="card-note">補因子ごとの関与ステップ・不足時のモデル挙動・体感サイン（体感だけで不足は判断できません）。ステップ名をタップするとCircuitの該当ステップへジャンプします。</p>
+      <h2 class="mono card-title">補因子一覧</h2>
+      <p class="card-note">補因子ごとの関与ステップ・不足時のモデル挙動・体感サイン（体感だけで不足は判断できません）。ステップ名をタップすると回路タブの該当ステップへ移動します。</p>
       <div class="cf-nav" id="cofactorNav" aria-label="補因子へジャンプ"></div>
     </div>
     <div class="card">
-      <h2 class="mono card-title">SYMPTOM RESCUE</h2>
+      <h2 class="mono card-title">体感から逆引き</h2>
       <p class="card-note">不調・体感からの逆引き（学習用）。症状カードをタップすると、関連する回路の渋滞ポイントと補因子が開きます。これは診断ではなく、仕組みを学ぶための一般的な説明です。</p>
       <div id="symptomCards"></div>
     </div>
     <div id="cofactorCards"></div>
   </section>
 
-  <section class="tab-panel" id="panel-pathways" aria-label="Pathways" hidden>
+  <section class="tab-panel" id="panel-pathways" aria-label="経路" hidden>
     <div class="card">
       <div class="card-head">
-        <h2 class="mono">FUEL MODE</h2>
+        <h2 class="mono">燃料の種類</h2>
         <div class="segmented two" id="fuelToggle" role="group" aria-label="燃料モード切替">
           <button type="button" data-fuel="glucose">糖質<span>グルコース</span></button>
           <button type="button" data-fuel="lipid">脂質<span>β酸化/ケトン体</span></button>
@@ -115,51 +115,51 @@
       <div id="fuelView"></div>
     </div>
     <div class="card">
-      <h2 class="mono card-title">DAILY ACTION PRESETS</h2>
+      <h2 class="mono card-title">日常の場面</h2>
       <div class="preset-grid" id="presetGrid"></div>
       <div id="presetView"></div>
     </div>
     <div class="card">
-      <h2 class="mono card-title">FUEL MIX / LOAD</h2>
-      <p class="card-note">プリセットを選んだあと、2本のスライダーで細かく調整できます。</p>
+      <h2 class="mono card-title">燃料の割合／負荷</h2>
+      <p class="card-note">場面を選んだあと、2本のスライダーで細かく調整できます。</p>
       <div class="slider-block">
-        <div class="slider-head"><span class="mono slider-label">FUEL MIX</span><span class="mono slider-value" id="fuelMixValue"></span></div>
+        <div class="slider-head"><span class="mono slider-label">燃料の割合</span><span class="mono slider-value" id="fuelMixValue"></span></div>
         <input type="range" id="fuelMixSlider" min="0" max="100" step="1" aria-label="燃料ミックス（糖質から脂質・ケトン）">
         <div class="slider-scale mono"><span>糖質 100%</span><span>脂質/ケトン 100%</span></div>
       </div>
       <div class="slider-block">
-        <div class="slider-head"><span class="mono slider-label">LOAD</span><span class="mono slider-value" id="loadValue"></span></div>
+        <div class="slider-head"><span class="mono slider-label">負荷</span><span class="mono slider-value" id="loadValue"></span></div>
         <input type="range" id="loadSlider" min="0" max="100" step="1" aria-label="運動強度（安静から最大負荷）">
         <div class="slider-scale mono"><span>安静 0%</span><span>最大負荷 100%</span></div>
       </div>
       <div id="pathwayModel"></div>
-      <p class="note-text">予想ATP産生効率と乳酸リスクは、現在の補因子スイッチ状態も反映した学習用の概算です。プリセットを選ぶとスライダーも連動します。</p>
+      <p class="note-text">予想ATP産生効率と乳酸の危険度は、現在の補因子スイッチ状態も反映した学習用の概算です。場面を選ぶとスライダーも連動します。</p>
     </div>
   </section>
 
-  <section class="tab-panel" id="panel-lab" aria-label="Lab" hidden>
+  <section class="tab-panel" id="panel-lab" aria-label="実験室" hidden>
     <div class="card">
       <div class="card-head">
-        <h2 class="mono">BOTTLENECK QUIZ</h2>
+        <h2 class="mono">詰まりクイズ</h2>
         <span class="mono quiz-score" id="quizScore"></span>
       </div>
       <div id="quizView"></div>
       <div class="quiz-actions">
-        <button type="button" class="mini-btn mono" id="quizReset">RESET</button>
+        <button type="button" class="mini-btn mono" id="quizReset">最初から</button>
       </div>
     </div>
     <div class="card">
-      <h2 class="mono card-title">DATA / JSON</h2>
+      <h2 class="mono card-title">データの保存・復元</h2>
       <p class="card-note">現在のスイッチ設定・表示モード・スライダー・クイズ成績をJSONファイルとして書き出し／読み込みできます。</p>
       <div class="data-actions">
-        <button type="button" class="mini-btn mono" id="exportJson">EXPORT JSON</button>
-        <button type="button" class="mini-btn mono" id="importJsonBtn">IMPORT JSON</button>
+        <button type="button" class="mini-btn mono" id="exportJson">JSONを書き出す</button>
+        <button type="button" class="mini-btn mono" id="importJsonBtn">JSONを読み込む</button>
         <input type="file" id="importJsonFile" accept="application/json,.json" hidden>
       </div>
       <p class="mono data-status" id="dataStatus" aria-live="polite"></p>
     </div>
     <div class="card">
-      <h2 class="mono card-title">NOTE</h2>
+      <h2 class="mono card-title">注意</h2>
       <p class="note-text">本アプリはエネルギー代謝の仕組みを学ぶためのシミュレーターです。体感サインは一般的な説明であり、健康状態の診断や、サプリメントの開始・中止の判断には使えません。</p>
     </div>
   </section>
@@ -168,16 +168,16 @@
 <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
 <aside class="detail-sheet" id="detailSheet" hidden aria-label="ステップ詳細">
   <div class="sheet-handle" aria-hidden="true"></div>
-  <button type="button" class="sheet-close-top mono" id="sheetCloseTop" aria-label="詳細を閉じる">× CLOSE</button>
+  <button type="button" class="sheet-close-top mono" id="sheetCloseTop" aria-label="詳細を閉じる">× 閉じる</button>
   <div id="detailContent"></div>
-  <button type="button" class="sheet-close mono" id="sheetClose">CLOSE</button>
+  <button type="button" class="sheet-close mono" id="sheetClose">閉じる</button>
 </aside>
 
 <nav class="tab-bar" aria-label="メインナビゲーション">
-  <button type="button" class="tab-btn is-active" data-tab="circuit"><span class="tab-icon mono">01</span><span class="tab-name mono">Circuit</span></button>
-  <button type="button" class="tab-btn" data-tab="cofactors"><span class="tab-icon mono">02</span><span class="tab-name mono">Cofactors</span></button>
-  <button type="button" class="tab-btn" data-tab="pathways"><span class="tab-icon mono">03</span><span class="tab-name mono">Pathways</span></button>
-  <button type="button" class="tab-btn" data-tab="lab"><span class="tab-icon mono">04</span><span class="tab-name mono">Lab</span></button>
+  <button type="button" class="tab-btn is-active" data-tab="circuit"><span class="tab-icon mono">01</span><span class="tab-name mono">回路</span></button>
+  <button type="button" class="tab-btn" data-tab="cofactors"><span class="tab-icon mono">02</span><span class="tab-name mono">補因子</span></button>
+  <button type="button" class="tab-btn" data-tab="pathways"><span class="tab-icon mono">03</span><span class="tab-name mono">経路</span></button>
+  <button type="button" class="tab-btn" data-tab="lab"><span class="tab-icon mono">04</span><span class="tab-name mono">実験室</span></button>
 </nav>
 
 <script src="./data.js"></script>

@@ -93,7 +93,7 @@ function simulate(){
   return {atp:atp, eff:atp/32*100, lactate:lactate, ros:ros,
           glyFlux:glyFlux, pdhFlux:pdhFlux, tcaFlux:tcaFlux, etcCap:etcCap};
 }
-function riskLabel(v){ return v<30 ? "LOW" : v<60 ? "MID" : "HIGH"; }
+function riskLabel(v){ return v<30 ? "低" : v<60 ? "中" : "高"; }
 
 var lastSim = null;
 function renderMeter(){
@@ -122,10 +122,10 @@ function renderMeter(){
   if(status){
     if(offIds.length){
       var names = offIds.map(function(id){ return cofactorById(id).symbol; }).join(" / ");
-      status.innerHTML = '<span class="status-dot" aria-hidden="true"></span>ボトルネック発生中：<strong>'+esc(names)+'</strong> がOFF（下のCOFACTOR MATRIXで戻せます）';
+      status.innerHTML = '<span class="status-dot" aria-hidden="true"></span>ボトルネック発生中：<strong>'+esc(names)+'</strong> が切（下の補因子スイッチで戻せます）';
       status.classList.add("warn");
     } else {
-      status.innerHTML = '<span class="status-dot ok" aria-hidden="true"></span>全補因子ON ／ ボトルネックなし';
+      status.innerHTML = '<span class="status-dot ok" aria-hidden="true"></span>全補因子が入 ／ 詰まりなし';
       status.classList.remove("warn");
     }
   }
@@ -183,7 +183,7 @@ function linearDiagram(steps, opts){
   var animHtml = "";
   if(opts.membrane){
     out += '<rect class="membrane" x="8" y="4" width="'+(W-16)+'" height="'+(H-8)+'" rx="8"/>';
-    out += '<text class="center-label" x="'+(W-16)+'" y="20" text-anchor="end">INNER MEMBRANE</text>';
+    out += '<text class="center-label" x="'+(W-16)+'" y="20" text-anchor="end">内膜</text>';
   }
   if(opts.membrane){
     var cy0 = 8 + nodeH/2, cy5 = 8 + 5*(nodeH+gap) + nodeH/2;
@@ -201,8 +201,8 @@ function linearDiagram(steps, opts){
     var bn = stepBottleneck(step);
     out += '<g class="node'+(bn?" bottleneck":"")+'" data-step="'+step.id+'" tabindex="0" role="button" aria-label="'+esc(step.substrate+"から"+step.product)+'">';
     out += '<rect x="'+x+'" y="'+y+'" width="'+nodeW+'" height="'+nodeH+'" rx="6"/>';
-    out += '<text class="n-num" x="'+(x+10)+'" y="'+(y+15)+'">'+esc((step.label? "ETC " : "STEP ") + step.num)+'</text>';
-    if(bn) out += '<text class="n-num" x="'+(x+nodeW-10)+'" y="'+(y+15)+'" text-anchor="end" style="fill:#FF5500">▲ BOTTLENECK</text>';
+    out += '<text class="n-num" x="'+(x+10)+'" y="'+(y+15)+'">'+esc((step.label? "電子伝達 " : "ステップ ") + step.num)+'</text>';
+    if(bn) out += '<text class="n-num" x="'+(x+nodeW-10)+'" y="'+(y+15)+'" text-anchor="end" style="fill:#FF5500">▲ 詰まり</text>';
     out += nodeText(step, W/2, y+nodeH/2+6, "middle");
     out += '</g>';
     if(bn){
@@ -246,9 +246,9 @@ function tcaDiagram(steps){
     var px = Math.cos(am), py = Math.sin(am);
     out += '<path class="arrow-head'+cls+'" d="M'+(ax+tx*8)+' '+(ay+ty*8)+' L'+(ax-tx*6+px*5)+' '+(ay-ty*6+py*5)+' L'+(ax-tx*6-px*5)+' '+(ay-ty*6-py*5)+' Z"/>';
   });
-  out += '<text class="center-label" x="'+cx+'" y="'+(cy-16)+'" text-anchor="middle">TURNS</text>';
+  out += '<text class="center-label" x="'+cx+'" y="'+(cy-16)+'" text-anchor="middle">回転数</text>';
   out += '<text class="center-value" x="'+cx+'" y="'+(cy+8)+'" text-anchor="middle">2.0</text>';
-  out += '<text class="center-label" x="'+cx+'" y="'+(cy+28)+'" text-anchor="middle">/ GLUCOSE</text>';
+  out += '<text class="center-label" x="'+cx+'" y="'+(cy+28)+'" text-anchor="middle">回／グルコース1分子</text>';
   steps.forEach(function(step,i){
     var a = -Math.PI/2 + i*(Math.PI*2/8);
     var x = cx + R*Math.cos(a), y = cy + R*Math.sin(a);
@@ -284,14 +284,14 @@ function pdhDiagram(steps){
   var W = 360, H = 300;
   var out = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="PDHリンク反応">';
   out += '<rect class="membrane" x="8" y="8" width="'+(W-16)+'" height="'+(H-16)+'" rx="10"/>';
-  out += '<text class="center-label" x="'+(W/2)+'" y="34" text-anchor="middle">MITOCHONDRIA / MATRIX</text>';
+  out += '<text class="center-label" x="'+(W/2)+'" y="34" text-anchor="middle">ミトコンドリア／マトリックス</text>';
   out += '<g class="node" data-step="'+step.id+'" tabindex="0"><rect x="80" y="48" width="200" height="44" rx="6"/>' +
          '<text class="n-main" x="'+(W/2)+'" y="70" text-anchor="middle" dominant-baseline="middle">ピルビン酸 ×2</text></g>';
   out += arrowV(W/2, 94, 122, bn);
   out += '<g class="node'+(bn?" bottleneck":"")+'" data-step="'+step.id+'" tabindex="0" role="button" aria-label="PDH複合体">';
   out += '<rect x="45" y="124" width="270" height="72" rx="6"/>';
-  out += '<text class="n-num" x="58" y="142">GATE / PDH COMPLEX</text>';
-  if(bn) out += '<text class="n-num" x="302" y="142" text-anchor="end" style="fill:#FF5500">▲ BOTTLENECK</text>';
+  out += '<text class="n-num" x="58" y="142">関門／PDH複合体</text>';
+  if(bn) out += '<text class="n-num" x="302" y="142" text-anchor="end" style="fill:#FF5500">▲ 詰まり</text>';
   out += '<text class="n-main" x="'+(W/2)+'" y="162" text-anchor="middle" font-size="15">PDH複合体</text>';
   var syms = step.cofactors.map(function(id){return cofactorById(id).symbol;}).join(" · ");
   out += '<text class="n-energy" x="'+(W/2)+'" y="183" text-anchor="middle">'+esc(state.resolution==="simple" ? step.energy : syms)+'</text>';
@@ -308,7 +308,7 @@ function renderPhaseTabs(){
   $("phaseTabs").innerHTML = D.phases.map(function(p){
     var bn = stepsOf(p.id).some(stepBottleneck);
     return '<button type="button" role="tab" class="phase-tab'+(state.phase===p.id?" is-active":"")+(bn?" has-bottleneck":"")+'" data-phase="'+p.id+'" aria-selected="'+(state.phase===p.id)+'">' +
-      '<span class="p-dot"></span><span class="p-num mono">'+p.num+' '+p.en+'</span><span class="p-name">'+p.name+'</span></button>';
+      '<span class="p-dot"></span><span class="p-num mono">'+p.num+'</span><span class="p-name">'+p.name+'</span></button>';
   }).join("");
 }
 function renderDiagram(){
@@ -316,7 +316,7 @@ function renderDiagram(){
   var steps = stepsOf(state.phase);
   $("phaseInfo").innerHTML =
     '<div class="ph-title">'+esc(phase.name)+'</div>' +
-    '<div class="ph-meta mono">'+esc(phase.en)+' / '+esc(phase.place)+'</div>' +
+    '<div class="ph-meta mono">'+esc(phase.place)+'</div>' +
     '<p class="ph-summary">'+esc(phase.summary)+'</p>' +
     '<span class="ph-yield mono">'+esc(phase.yieldText)+'</span>';
   var html;
@@ -336,7 +336,7 @@ function renderDiagram(){
 function renderStepList(steps){
   var el = $("stepList");
   if(!el) return;
-  el.innerHTML = '<div class="step-list-head mono">STEPS / ステップ一覧</div>' + steps.map(function(step){
+  el.innerHTML = '<div class="step-list-head mono">ステップ一覧</div>' + steps.map(function(step){
     var bn = stepBottleneck(step);
     var title = step.label ? step.label : step.substrate+" → "+step.product;
     var syms = step.cofactors.length
@@ -365,9 +365,9 @@ function renderMatrix(){
   var toggles = D.cofactors.filter(function(c){return c.toggle;});
   $("cofactorGrid").innerHTML = toggles.map(function(c){
     var on = state.cofactors[c.id];
-    return '<button type="button" class="cofactor-cell '+(on?"is-on":"is-off")+'" data-cofactor="'+c.id+'" aria-pressed="'+on+'" aria-label="'+esc(c.name)+' '+(on?"ON":"OFF")+'">' +
+    return '<button type="button" class="cofactor-cell '+(on?"is-on":"is-off")+'" data-cofactor="'+c.id+'" aria-pressed="'+on+'" aria-label="'+esc(c.name)+' '+(on?"入":"切")+'">' +
       '<span class="cf-symbol">'+esc(c.symbol)+'</span>' +
-      '<span class="cf-name">'+esc(c.name)+'<br><span class="cf-state">'+(on?"ON":"OFF")+'</span></span>' +
+      '<span class="cf-name">'+esc(c.name)+'<br><span class="cf-state">'+(on?"入":"切")+'</span></span>' +
       '<span class="switch" aria-hidden="true"></span></button>';
   }).join("");
   Array.prototype.forEach.call($("cofactorGrid").querySelectorAll("[data-cofactor]"), function(btn){
@@ -393,20 +393,20 @@ function openDetail(stepId){
     ? step.cofactors.map(function(id){
         var c = cofactorById(id);
         var off = isOff(id);
-        return '<span class="cf-chip'+(off?" off":"")+'">'+esc(c.symbol)+(off?" OFF":"")+'</span>';
+        return '<span class="cf-chip'+(off?" off":"")+'">'+esc(c.symbol)+(off?" 切":"")+'</span>';
       }).join("")
     : '<span class="cf-chip">なし</span>';
   var title = step.label ? esc(step.label) : esc(step.substrate)+' <span class="arrow-txt">→</span> '+esc(step.product);
   $("detailContent").innerHTML =
-    '<div class="detail-phase">'+esc(phase.num+" "+phase.en+" / "+phase.place)+'</div>' +
+    '<div class="detail-phase">'+esc(phase.num+" "+phase.name+"／"+phase.place)+'</div>' +
     '<div class="detail-title">'+title+'</div>' +
     '<p class="detail-enzyme">'+esc(step.enzyme)+'</p>' +
     '<div class="detail-grid">' +
-      '<div class="detail-cell"><h3>SUBSTRATE → PRODUCT</h3><p>'+esc(step.substrate)+' → '+esc(step.product)+'</p></div>' +
-      '<div class="detail-cell"><h3>ENERGY</h3><p>'+esc(step.energy)+'</p></div>' +
-      '<div class="detail-cell" style="grid-column:1/-1"><h3>COFACTORS</h3><div class="cf-chips">'+chips+'</div></div>' +
+      '<div class="detail-cell"><h3>基質 → 生成物</h3><p>'+esc(step.substrate)+' → '+esc(step.product)+'</p></div>' +
+      '<div class="detail-cell"><h3>エネルギー収支</h3><p>'+esc(step.energy)+'</p></div>' +
+      '<div class="detail-cell" style="grid-column:1/-1"><h3>必要な補因子</h3><div class="cf-chips">'+chips+'</div></div>' +
     '</div>' +
-    '<div class="detail-feeling"><h3>WHEN STALLED / 滞ったときの体感</h3>'+esc(step.feeling)+'</div>';
+    '<div class="detail-feeling"><h3>滞ったときの体感</h3>'+esc(step.feeling)+'</div>';
   lastFocus = document.activeElement;
   $("sheetBackdrop").hidden = false;
   $("detailSheet").hidden = false;
@@ -424,7 +424,7 @@ function renderCofactorCards(){
   if(nav){
     nav.innerHTML = D.cofactors.map(function(c){
       var off = c.toggle && !state.cofactors[c.id];
-      return '<button type="button" class="cf-nav-chip mono'+(off?" is-off":"")+'" data-cf-nav="'+c.id+'">'+esc(c.symbol)+(off?" OFF":"")+'</button>';
+      return '<button type="button" class="cf-nav-chip mono'+(off?" is-off":"")+'" data-cf-nav="'+c.id+'">'+esc(c.symbol)+(off?" 切":"")+'</button>';
     }).join("");
     Array.prototype.forEach.call(nav.querySelectorAll("[data-cf-nav]"), function(btn){
       btn.addEventListener("click", function(){
@@ -436,7 +436,7 @@ function renderCofactorCards(){
   $("cofactorCards").innerHTML = D.cofactors.map(function(c){
     var steps = D.steps.filter(function(s){return s.cofactors.indexOf(c.id)>=0;});
     var off = c.toggle && !state.cofactors[c.id];
-    var stateTxt = c.toggle ? (off ? "OFF" : "ON") : "REF";
+    var stateTxt = c.toggle ? (off ? "切" : "入") : "参考";
     var chips = steps.map(function(s){
       var ph = phaseById(s.phase);
       var name = s.label || (s.substrate+" → "+s.product);
@@ -445,10 +445,10 @@ function renderCofactorCards(){
     return '<article class="cf-card'+(off?" is-off":"")+'" id="cf-card-'+c.id+'">' +
       '<div class="cf-card-head"><span class="sym">'+esc(c.symbol)+'</span><span class="nm">'+esc(c.name)+'</span>' +
       '<span class="kind">'+esc(c.kind)+'</span><span class="state">'+stateTxt+'</span></div>' +
-      '<div class="cf-sec"><h3>ROLE / 役割</h3><p>'+esc(c.role)+'</p></div>' +
-      '<div class="cf-sec"><h3>STEPS / 関与する全ステップ（'+steps.length+'）</h3><div class="step-chips">'+chips+'</div></div>' +
-      '<div class="cf-sec"><h3>BOTTLENECK / 不足・機能低下時のモデル挙動</h3><p>'+esc(c.bottleneck)+'</p></div>' +
-      '<div class="cf-sec"><h3>SIGNALS / 関連する体感サイン</h3><p>'+esc(c.signs)+'</p></div>' +
+      '<div class="cf-sec"><h3>役割</h3><p>'+esc(c.role)+'</p></div>' +
+      '<div class="cf-sec"><h3>関与する全ステップ（'+steps.length+'）</h3><div class="step-chips">'+chips+'</div></div>' +
+      '<div class="cf-sec"><h3>不足・機能低下時のモデル挙動</h3><p>'+esc(c.bottleneck)+'</p></div>' +
+      '<div class="cf-sec"><h3>関連する体感サイン</h3><p>'+esc(c.signs)+'</p></div>' +
       '</article>';
   }).join("");
   Array.prototype.forEach.call($("cofactorCards").querySelectorAll("[data-jump]"), function(btn){
@@ -471,7 +471,7 @@ function renderFuel(){
   if(state.fuel==="glucose"){
     html =
     '<div class="route">' +
-      '<div class="route-box"><div><div class="rb-name">グルコース</div><div class="rb-sub">食事・グリコーゲン由来</div></div><div class="rb-yield">START</div></div>' +
+      '<div class="route-box"><div><div class="rb-name">グルコース</div><div class="rb-sub">食事・グリコーゲン由来</div></div><div class="rb-yield">開始</div></div>' +
       '<div class="route-arrow">↓</div>' +
       '<div class="route-box"><div><div class="rb-name">解糖系</div><div class="rb-sub">細胞質基質</div></div><div class="rb-yield">正味ATP +2<br>細胞質NADH +2</div></div>' +
       '<div class="route-arrow">↓</div>' +
@@ -489,7 +489,7 @@ function renderFuel(){
   } else {
     html =
     '<div class="route">' +
-      '<div class="route-box"><div><div class="rb-name">脂肪酸／ケトン体</div><div class="rb-sub">脂肪酸は主に脂肪組織、ケトン体は肝臓で生成</div></div><div class="rb-yield">START</div></div>' +
+      '<div class="route-box"><div><div class="rb-name">脂肪酸／ケトン体</div><div class="rb-sub">脂肪酸は主に脂肪組織、ケトン体は肝臓で生成</div></div><div class="rb-yield">開始</div></div>' +
       '<div class="route-box skip"><div><div class="rb-name">解糖系</div><div class="rb-sub">スキップ</div></div><div class="rb-yield">—</div></div>' +
       '<div class="route-box skip"><div><div class="rb-name">PDHリンク反応</div><div class="rb-sub">脂肪酸・ケトン体由来のアセチルCoAはPDHを通らない</div></div><div class="rb-yield">—</div></div>' +
       '<div class="route-arrow hot">↓ β酸化 / ケトン体分解</div>' +
@@ -510,7 +510,7 @@ function renderFuel(){
 function renderPresets(){
   $("presetGrid").innerHTML = D.presets.map(function(p){
     return '<button type="button" class="preset-btn'+(state.preset===p.id?" is-active":"")+'" data-preset="'+p.id+'">' +
-      '<span class="pr-en">'+p.en+'</span><span class="pr-name">'+p.name+'</span></button>';
+      '<span class="pr-name">'+p.name+'</span></button>';
   }).join("");
   Array.prototype.forEach.call($("presetGrid").querySelectorAll("[data-preset]"), function(btn){
     btn.addEventListener("click", function(){
@@ -521,7 +521,7 @@ function renderPresets(){
     });
   });
   if(state.preset==="custom"){
-    $("presetView").innerHTML = '<p class="preset-note">CUSTOM / FUEL MIX・LOADスライダーで調整中です。プリセットを選ぶと代表的な状態に戻ります。</p>';
+    $("presetView").innerHTML = '<p class="preset-note">手動調整中／燃料の割合・負荷スライダーで調整中です。場面を選ぶと代表的な状態に戻ります。</p>';
     return;
   }
   var p = D.presets.filter(function(x){return x.id===state.preset;})[0] || D.presets[0];
@@ -546,7 +546,7 @@ function renderQuiz(){
   var total = D.quiz.length;
   var answered = q.answers.length;
   var correct = quizCorrectCount();
-  $("quizScore").textContent = answered ? ("SCORE " + correct + "/" + answered + (q.best!==null ? "  BEST " + q.best + "/" + total : "")) : (q.best!==null ? "BEST " + q.best + "/" + total : "");
+  $("quizScore").textContent = answered ? ("得点 " + correct + "/" + answered + (q.best!==null ? "　最高 " + q.best + "/" + total : "")) : (q.best!==null ? "最高 " + q.best + "/" + total : "");
   var progress = D.quiz.map(function(_,i){
     var cls = "";
     if(i < answered) cls = q.answers[i]===D.quiz[i].answer ? "done" : "wrong";
@@ -556,9 +556,9 @@ function renderQuiz(){
     var pct = Math.round(correct/total*100);
     $("quizView").innerHTML =
       '<div class="quiz-progress">'+progress+'</div>' +
-      '<div class="quiz-result"><div class="quiz-qnum">RESULT</div>' +
+      '<div class="quiz-result"><div class="quiz-qnum">結果</div>' +
       '<div class="big">'+correct+' / '+total+'</div>' +
-      '<p class="sub">正答率 '+pct+'%'+(q.best!==null ? '（ベスト '+q.best+'/'+total+'）' : '')+'</p></div>' +
+      '<p class="sub">正答率 '+pct+'%'+(q.best!==null ? '（最高 '+q.best+'/'+total+'）' : '')+'</p></div>' +
       '<button type="button" class="quiz-next" id="quizRetry">もう一度挑戦する</button>';
     $("quizRetry").addEventListener("click", function(){
       state.quiz.index = 0; state.quiz.answers = []; state.quiz.finished = false;
@@ -568,7 +568,7 @@ function renderQuiz(){
   }
   var item = D.quiz[q.index];
   var chosen = q.answers[q.index];
-  var keys = ["A","B","C","D"];
+  var keys = ["ア","イ","ウ","エ"];
   var opts = item.options.map(function(opt,i){
     var cls = "";
     if(chosen !== undefined){
@@ -581,12 +581,12 @@ function renderQuiz(){
   var explain = "";
   if(chosen !== undefined){
     var ok = chosen === item.answer;
-    explain = '<div class="quiz-explain"><span class="verdict'+(ok?"":" bad")+'">'+(ok?"CORRECT / 正解":"WRONG / 不正解")+'</span>'+esc(item.explain)+'</div>' +
+    explain = '<div class="quiz-explain"><span class="verdict'+(ok?"":" bad")+'">'+(ok?"正解":"不正解")+'</span>'+esc(item.explain)+'</div>' +
       '<button type="button" class="quiz-next" id="quizNext">'+(q.index+1>=total ? "結果を見る" : "次の問題へ")+'</button>';
   }
   $("quizView").innerHTML =
     '<div class="quiz-progress">'+progress+'</div>' +
-    '<div class="quiz-qnum">QUESTION '+(q.index+1)+' / '+total+'</div>' +
+    '<div class="quiz-qnum">問題 '+(q.index+1)+' / '+total+'</div>' +
     '<p class="quiz-question">'+esc(item.q)+'</p>' +
     '<div class="quiz-options">'+opts+'</div>' + explain;
   Array.prototype.forEach.call($("quizView").querySelectorAll("[data-opt]"), function(btn){
@@ -645,7 +645,7 @@ function animFrame(ts){
 function applyAnim(){
   document.body.classList.toggle("anim-off", !state.anim);
   var btn = $("animToggle");
-  btn.textContent = state.anim ? "ANIM: ON" : "ANIM: OFF";
+  btn.textContent = state.anim ? "動き：入" : "動き：切";
   btn.setAttribute("aria-pressed", String(state.anim));
   if(state.anim){
     if(rafId===null){ lastFrame = null; rafId = requestAnimationFrame(animFrame); }
@@ -660,8 +660,8 @@ function renderSymptoms(){
     var chips = sy.cofactors.map(function(id){
       return '<span class="cf-chip">'+esc(cofactorById(id).symbol)+'</span>';
     }).join("");
-    return '<details class="symptom-card"><summary><span class="sy-num">S'+(i+1)+'</span>' +
-      '<span class="sy-title">'+esc(sy.title)+'</span><span class="sy-en">'+esc(sy.en)+'</span></summary>' +
+    return '<details class="symptom-card"><summary><span class="sy-num">症状'+(i+1)+'</span>' +
+      '<span class="sy-title">'+esc(sy.title)+'</span></summary>' +
       '<div class="symptom-body"><p>'+esc(sy.mechanism)+'</p>' +
       '<div class="cf-chips">'+chips+'</div><p>'+esc(sy.aux)+'</p>' +
       '<button type="button" class="reproduce-btn" data-symptom="'+sy.id+'">この状態をシミュレーターで再現</button>' +
@@ -724,8 +724,8 @@ function renderPathwaySliders(){
   }).join("");
   $("pathwayModel").innerHTML = bars +
     '<div class="model-summary">' +
-    '<div class="model-cell"><h3>ATP EFFICIENCY / 予想産生効率</h3><span class="model-value'+(effPred<70?" warn":"")+'">'+Math.round(effPred)+'%</span></div>' +
-    '<div class="model-cell"><h3>LACTATE RISK / 乳酸リスク</h3><span class="model-value'+(lactateVal>=60?" warn":"")+'">'+riskLabel(lactateVal)+'</span></div>' +
+    '<div class="model-cell"><h3>予想ATP産生効率</h3><span class="model-value'+(effPred<70?" warn":"")+'">'+Math.round(effPred)+'%</span></div>' +
+    '<div class="model-cell"><h3>乳酸の危険度</h3><span class="model-value'+(lactateVal>=60?" warn":"")+'">'+riskLabel(lactateVal)+'</span></div>' +
     '</div>';
 }
 function onSliderInput(){
@@ -743,7 +743,7 @@ function onSliderInput(){
 /* ---------- JSON export / import ---------- */
 function exportJson(){
   var payload = {
-    app:"ATP ENGINE", version:4, dataRevision:(D.meta&&D.meta.revision)||"2026-12-30", exportedAt:new Date().toISOString(),
+    app:"ATP ENGINE", version:5, dataRevision:(D.meta&&D.meta.revision)||"2026-12-30", exportedAt:new Date().toISOString(),
     state:{resolution:state.resolution, fuel:state.fuel, preset:state.preset,
            phase:state.phase, cofactors:state.cofactors, quiz:state.quiz,
            anim:state.anim, fuelMix:state.fuelMix, load:state.load}
@@ -754,7 +754,7 @@ function exportJson(){
   a.href = url; a.download = "atp-engine-data.json";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-  var st = $("dataStatus"); st.textContent = "EXPORTED / atp-engine-data.json"; st.classList.remove("warn");
+  var st = $("dataStatus"); st.textContent = "書き出し完了／atp-engine-data.json"; st.classList.remove("warn");
 }
 function importJson(file){
   var st = $("dataStatus");
@@ -775,9 +775,9 @@ function importJson(file){
       if(typeof src.load === "number") state.load = clamp(src.load,0,100);
       save();
       renderResolution(); refreshSimulation(); renderFuel(); renderPresets(); renderQuiz(); applyAnim();
-      st.textContent = "IMPORTED / 設定を反映しました"; st.classList.remove("warn");
+      st.textContent = "読み込み完了／設定を反映しました"; st.classList.remove("warn");
     }catch(e){
-      st.textContent = "IMPORT FAILED / JSONを確認してください"; st.classList.add("warn");
+      st.textContent = "読み込み失敗／JSONを確認してください"; st.classList.add("warn");
     }
   };
   reader.readAsText(file);
