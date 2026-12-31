@@ -1,7 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#F4F4F0"/>
-  <rect x="56" y="146" width="400" height="220" rx="110" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="20"/>
-  <path d="M110 256 q36 -72 72 0 q36 72 72 0 q36 -72 72 0 q36 72 76 0" fill="none" stroke="#FF5500" stroke-width="20" stroke-linecap="round"/>
-  <circle cx="402" cy="176" r="16" fill="#FF5500"/>
-  <text x="256" y="448" text-anchor="middle" font-family="monospace" font-size="44" font-weight="700" letter-spacing="8" fill="#1A1A1A">ATP</text>
+  <rect width="512" height="512" fill="#1A1A1A"/>
+  <rect x="26" y="26" width="460" height="460" fill="none" stroke="#F4F4F0" stroke-opacity="0.28" stroke-width="3"/>
+  <circle cx="52" cy="52" r="7" fill="#8A8A82"/>
+  <circle cx="460" cy="52" r="7" fill="#8A8A82"/>
+  <circle cx="52" cy="460" r="7" fill="#8A8A82"/>
+  <circle cx="460" cy="460" r="7" fill="#8A8A82"/>
+  <g>
+    <rect x="116" y="66" width="34" height="18" fill="#FF5500"/>
+    <rect x="160" y="66" width="34" height="18" fill="#FF5500"/>
+    <rect x="204" y="66" width="34" height="18" fill="#FF5500"/>
+    <rect x="248" y="66" width="34" height="18" fill="#FF5500"/>
+    <rect x="292" y="66" width="34" height="18" fill="#FF5500"/>
+    <rect x="336" y="66" width="34" height="18" fill="#4A4A44"/>
+    <rect x="380" y="66" width="34" height="18" fill="#4A4A44"/>
+  </g>
+  <rect x="56" y="138" width="400" height="196" rx="98" fill="#F4F4F0"/>
+  <path d="M100 236 q38 -78 76 0 q38 78 76 0 q38 -78 76 0 q38 78 84 0" fill="none" stroke="#FF5500" stroke-width="27" stroke-linecap="round"/>
+  <circle cx="138" cy="197" r="13" fill="#1A1A1A"/>
+  <circle cx="252" cy="275" r="13" fill="#1A1A1A"/>
+  <circle cx="366" cy="197" r="13" fill="#1A1A1A"/>
+  <text x="240" y="438" text-anchor="middle" font-family="monospace" font-size="66" font-weight="700" letter-spacing="16" fill="#F4F4F0">ATP</text>
+  <rect x="372" y="406" width="26" height="26" fill="#FF5500"/>
 </svg>
